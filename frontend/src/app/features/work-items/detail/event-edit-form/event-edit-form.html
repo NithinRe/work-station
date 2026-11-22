@@ -1,0 +1,94 @@
+<!-- Same field pattern as the dialogs (D56): labels above, one top-aligned grid,
+     48px controls; Date | Time is the paired row. -->
+<div class="edit-form">
+  <div class="form-grid">
+    <div class="field span-2">
+      <label class="field-label" [for]="idPrefix() + '-summary'"
+        >Summary <span class="req" aria-hidden="true">*</span></label
+      >
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <input
+          [id]="idPrefix() + '-summary'"
+          matInput
+          [(ngModel)]="summary"
+          name="summary"
+          required
+          #summaryModel="ngModel"
+        />
+        @if (summaryModel.touched && !summary.trim()) {
+          <mat-error>Summary is required.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="field span-2">
+      <label class="field-label" [for]="idPrefix() + '-reason'">Reason</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <input [id]="idPrefix() + '-reason'" matInput [(ngModel)]="reason" name="reason" />
+      </mat-form-field>
+    </div>
+
+    <div class="field span-2">
+      <label class="field-label" [for]="idPrefix() + '-git-commit'">Git commit</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <input
+          [id]="idPrefix() + '-git-commit'"
+          matInput
+          [(ngModel)]="gitCommit"
+          name="gitCommit"
+        />
+      </mat-form-field>
+    </div>
+
+    <div class="field">
+      <label class="field-label" [for]="idPrefix() + '-date'"
+        >Date <span class="req" aria-hidden="true">*</span></label
+      >
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <input
+          [id]="idPrefix() + '-date'"
+          matInput
+          type="date"
+          [(ngModel)]="eventDate"
+          name="eventDate"
+          required
+        />
+      </mat-form-field>
+    </div>
+
+    <div class="field">
+      <label class="field-label" [for]="idPrefix() + '-time'"
+        >Time <span class="req" aria-hidden="true">*</span></label
+      >
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <input
+          [id]="idPrefix() + '-time'"
+          matInput
+          type="time"
+          [(ngModel)]="eventTime"
+          name="eventTime"
+          required
+        />
+      </mat-form-field>
+    </div>
+
+    @if (dateError()) {
+      <span class="error-text span-2" role="alert">Enter a valid date and time.</span>
+    }
+  </div>
+
+  <div class="actions">
+    <span class="required-hint">* Required</span>
+    <span class="spacer"></span>
+    <button type="button" mat-button [disabled]="saved()" (click)="cancel.emit()">Cancel</button>
+    <button
+      type="button"
+      mat-flat-button
+      color="primary"
+      [disabled]="!summary.trim()"
+      (click)="submit()"
+    >
+      <app-save-label [saved]="saved()">Save</app-save-label>
+    </button>
+  </div>
+</div>

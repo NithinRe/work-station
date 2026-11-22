@@ -1,0 +1,8 @@
+// Deft's primary button hover (D59): an instant inversion, ink outline on the
+// canvas, instead of a darker fill. One definition for Material's flat buttons
+// (styles.scss) and the app's hand-written primary buttons.
+@mixin primary-hover-inversion {
+  background: var(--wt-surface);
+  color: var(--wt-primary);
+  box-shadow: inset 0 0 0 1px var(--wt-primary);
+}

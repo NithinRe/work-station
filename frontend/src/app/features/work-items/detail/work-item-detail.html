@@ -1,0 +1,247 @@
+@if (loading() && !detail()) {
+  <div class="state-pane">
+    <p>Loading…</p>
+  </div>
+} @else if (error() && !detail()) {
+  <div class="state-pane">
+    <span class="material-symbols-outlined state-icon" aria-hidden="true">error</span>
+    <p>{{ error() }}</p>
+    <button type="button" class="retry-btn" (click)="goBack()">Back to list</button>
+  </div>
+} @else if (detail(); as item) {
+  <div class="top-bar">
+    <button type="button" class="back-btn" (click)="goBack()">
+      <app-icon name="back" />
+      All items
+    </button>
+    <span class="divider"></span>
+    <button type="button" class="nav-btn" aria-label="Previous item" [disabled]="!hasPrev()" (click)="goPrev()">
+      <app-icon name="chevron-up" />
+    </button>
+    <button type="button" class="nav-btn" aria-label="Next item" [disabled]="!hasNext()" (click)="goNext()">
+      <app-icon name="chevron-down" />
+    </button>
+    @if (index() >= 0) {
+      <span class="position-label">{{ index() + 1 }} of {{ total() }}</span>
+    }
+    <span class="spacer"></span>
+    <button type="button" class="chrome-btn" (click)="openEditDialog()">
+      <app-icon name="edit" />
+      Edit
+    </button>
+    @if (isOpen()) {
+      <button type="button" class="chrome-btn" (click)="openDoneDialog()">
+        <app-icon name="mark-done" />
+        Mark done
+      </button>
+      <button type="button" class="primary-btn" (click)="openUpdateDialog()">
+        <app-icon name="update" />
+        Update
+      </button>
+    } @else {
+      <button type="button" class="primary-btn" (click)="openReopenDialog()">
+        <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+        Reopen
+      </button>
+    }
+    <button type="button" class="icon-btn" aria-label="More actions" [matMenuTriggerFor]="moreMenu">
+      <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
+    </button>
+    <mat-menu #moreMenu="matMenu">
+      @if (canCancel()) {
+        <button type="button" mat-menu-item (click)="openCancelDialog()">
+          <app-icon matMenuItemIcon class="menu-icon" name="cancelled" />
+          Mark cancelled
+        </button>
+      }
+      <button type="button" mat-menu-item (click)="openDeleteDialog()">
+        <app-icon matMenuItemIcon class="menu-icon menu-icon--danger" name="delete" />
+        Delete
+      </button>
+    </mat-menu>
+  </div>
+
+  <div class="body">
+    <div class="notes-col">
+      <h1 class="item-title">{{ item.title }}</h1>
+
+      @if (item.next_action) {
+        <div class="next-action-box">
+          <div class="box-label">NEXT ACTION</div>
+          <div class="box-value">{{ item.next_action }}</div>
+        </div>
+      }
+
+      <div class="context-block">
+        <div class="context-label">Current context</div>
+        <div class="context-value">{{ item.current_understanding }}</div>
+      </div>
+
+      <div class="history-block">
+        <div class="history-heading">History <span class="history-count">{{ item.events.length }}</span></div>
+        @if (item.events.length === 0) {
+          <p class="history-empty">Nothing recorded yet. Use Update when something happens.</p>
+        }
+        <div class="timeline">
+          @for (event of item.events; track event.event_id) {
+            <div class="timeline-entry">
+              <span class="timeline-dot">
+                <app-event-icon [type]="event.event_type" />
+              </span>
+              <div class="timeline-content">
+                @if (editingEventId() === event.event_id) {
+                  <app-event-edit-form
+                    [event]="event"
+                    [saved]="savedEventId() === event.event_id"
+                    (save)="saveEditEvent(event, $event.summary, $event.reason, $event.gitCommit, $event.eventAt)"
+                    (cancel)="cancelEditEvent()"
+                  />
+                } @else {
+                  <div class="timeline-row">
+                    <span class="timeline-type">{{ event.event_type }}</span>
+                    <span class="timeline-date">{{ event.event_at | slice: 0 : 10 }}</span>
+                    <span class="spacer"></span>
+                    <button
+                      type="button"
+                      class="edit-event-btn"
+                      [attr.aria-label]="'Edit ' + event.event_type + ' entry from ' + (event.event_at | slice: 0 : 10)"
+                      (click)="startEditEvent(event)"
+                    >
+                      Edit
+                    </button>
+                  </div>
+                  <span class="timeline-summary">{{ event.summary }}</span>
+                  @if (event.reason) {
+                    <span class="timeline-reason">Reason: {{ event.reason }}</span>
+                  }
+                  @if (event.git_commit) {
+                    <span class="timeline-reason">Commit: {{ event.git_commit }}</span>
+                  }
+                }
+              </div>
+            </div>
+          }
+          @if (item.events.length > 0) {
+            <!-- D64: the line's origin, so history grows up from when the item was created. -->
+            <div class="timeline-origin">
+              <span class="origin-slot"><span class="origin-dot"></span></span>
+              <span class="origin-label">Created {{ item.created_at | slice: 0 : 10 }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="facts-col"
+      id="facts-panel"
+      [class.facts-col--collapsed]="factsCollapsed()"
+      [class.facts-col--animated]="factsAnimated()"
+    >
+      <button
+        type="button"
+        class="facts-toggle"
+        aria-controls="facts-panel"
+        [attr.aria-expanded]="!factsCollapsed()"
+        [attr.aria-label]="factsCollapsed() ? 'Show details panel' : 'Hide details panel'"
+        [title]="factsCollapsed() ? 'Show details panel' : 'Hide details panel'"
+        (click)="toggleFacts()"
+      >
+        <app-icon name="sidebar-left" />
+      </button>
+
+      <!-- Collapsed rail: the two facts worth never losing sight of. -->
+      <div class="facts-mini">
+        <span
+          class="status-dot"
+          [class]="'status-dot status-dot--' + item.status.toLowerCase()"
+          role="img"
+          [attr.aria-label]="'Status: ' + item.status"
+          [title]="'Status: ' + item.status"
+        ></span>
+        <span [title]="'Priority: ' + priorityLabel(item.priority)">
+          <app-priority-square [priority]="item.priority" />
+        </span>
+      </div>
+
+      <div class="facts-list">
+        <div class="fact-row">
+          <span class="fact-label">Status</span>
+          <app-status-tag [status]="item.status" />
+        </div>
+        <div class="fact-row">
+          <span class="fact-label">Priority</span>
+          <span class="fact-priority">
+            <app-priority-square [priority]="item.priority" />
+            {{ priorityLabel(item.priority) }}
+          </span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-label">Work type</span>
+          <span class="fact-value">{{ item.work_type }}</span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-label">Requester</span>
+          <span class="fact-value">{{ item.requester }}</span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-label">Due date</span>
+          <span class="fact-value fact-value--date" [class.fact-value--overdue]="item.is_overdue">
+            {{ item.due_date }}
+            @if (item.is_overdue) {
+              · Overdue
+            }
+          </span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-label">Created</span>
+          <span class="fact-value fact-value--date">{{ item.created_at | slice: 0 : 10 }}</span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-label">Updated</span>
+          <span class="fact-value fact-value--date">{{ item.updated_at | slice: 0 : 10 }}</span>
+        </div>
+      </div>
+
+      <div class="links-block">
+        <div class="links-heading">
+          <span>LINKS</span>
+          <button type="button" class="icon-btn icon-btn--accent" aria-label="Add link" (click)="openAddLinkDialog()">
+            <app-icon name="add" />
+          </button>
+        </div>
+
+        @if (item.artifacts.length === 0) {
+          <p class="links-empty">No links yet.</p>
+        }
+
+        @for (artifact of item.artifacts; track artifact.artifact_id) {
+          <div class="link-row">
+            <div class="link-row-top">
+              <span class="link-name" [appTruncateTooltip]="artifact.file_name">{{ artifact.file_name }}</span>
+              @if (isWebLink(artifact.link)) {
+                <a [href]="artifact.link" target="_blank" rel="noopener noreferrer" class="link-open" [attr.aria-label]="'Open ' + artifact.file_name">
+                  <app-icon name="open-link" />
+                </a>
+              }
+              <button type="button" class="icon-btn" aria-label="Edit link" (click)="openEditLinkDialog(artifact.artifact_id, artifact.file_name, artifact.link, artifact.description)">
+                <app-icon name="edit" />
+              </button>
+              <button type="button" class="icon-btn" aria-label="Remove link" (click)="removeLink(artifact.artifact_id, artifact.file_name)">
+                <app-icon name="delete" />
+              </button>
+            </div>
+            @if (!isWebLink(artifact.link)) {
+              <span class="link-path">{{ artifact.link }}</span>
+              <button type="button" class="copy-path-btn" (click)="copyPath(artifact.link)">
+                <app-icon name="copy" />
+                Copy path
+              </button>
+              <span class="link-local-note">Local file: copy this path and paste it into Finder.</span>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

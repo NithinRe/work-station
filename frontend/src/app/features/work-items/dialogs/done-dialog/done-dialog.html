@@ -1,0 +1,43 @@
+<div class="dialog" [class.dialog--saved]="saved()" (keydown.meta.enter)="save()" (keydown.control.enter)="save()">
+  <div class="dialog-header">
+    <div class="header-text">
+      <h2 mat-dialog-title class="dialog-title">Mark as done?</h2>
+    </div>
+    <button type="button" mat-icon-button aria-label="Close" (click)="keepOpen()">
+      <app-icon name="close" />
+    </button>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+    <div class="form-grid form-grid--single">
+      <p class="dialog-message">
+        "{{ item.title }}" moves to the Done group. Its history and links stay. A "Marked done"
+        entry is added to the history.
+      </p>
+
+      <div class="field">
+        <label class="field-label" for="done-note">What was delivered? (optional)</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <textarea
+            id="done-note"
+            matInput
+            [formControl]="note"
+            cdkTextareaAutosize
+            cdkAutosizeMinRows="4"
+            cdkAutosizeMaxRows="8"
+            placeholder="e.g. Go-live completed, handed over to Ops"
+            cdkFocusInitial
+          ></textarea>
+        </mat-form-field>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <span class="spacer"></span>
+    <button type="button" mat-button (click)="keepOpen()">Keep open</button>
+    <button type="button" mat-flat-button color="primary" [disabled]="saving() && !saved()" (click)="save()">
+      <app-save-label [saved]="saved()">Mark done</app-save-label>
+    </button>
+  </mat-dialog-actions>
+</div>

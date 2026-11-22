@@ -1,0 +1,113 @@
+// The app's one form pattern (D56, ~/.claude/docs/conventions-frontend.md → "Forms and
+// dialogs"): labels above controls, one grid with one column gap and one row gap,
+// top-aligned rows, 48px controls, 15px input text. Every form lists this file in its
+// component's styleUrls, so the rules live here once instead of in each form.
+
+.form-grid {
+  // Sizing tokens for every form, so the numbers live in one place.
+  --form-col-gap: 24px;
+  --form-row-gap: 20px;
+  --label-gap: 6px;
+  --control-height: 48px;
+
+  // Input text a step up from the app's 14px body size: these are writing forms.
+  --mat-form-field-container-text-size: 15px;
+  --mat-select-trigger-text-size: 15px;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--form-col-gap);
+  row-gap: var(--form-row-gap);
+  // Top alignment keeps each row's labels and control tops level, whatever a
+  // helper or error line below one of them does.
+  align-items: start;
+}
+
+// Single-purpose forms (confirmations, one link) stack every field.
+.form-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 640px) {
+  // Same reading order, one column.
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.span-2 {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--label-gap);
+  min-width: 0;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.field-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--wt-text);
+}
+
+.req {
+  color: var(--wt-danger-text);
+  font-weight: 600;
+}
+
+.field-hint {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--wt-muted);
+}
+
+.required-hint {
+  font-size: 13px;
+  color: var(--wt-muted);
+}
+
+// Segmented choices (priority, status, event type): same height as inputs.
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.segmented--status {
+  grid-template-columns: repeat(2, minmax(0, 160px));
+}
+
+.segment {
+  height: var(--control-height);
+  padding: 0 12px;
+  border: 1px solid var(--wt-border-strong);
+  border-radius: var(--wt-radius-control);
+  background: var(--wt-surface);
+  color: var(--wt-text);
+  font:
+    500 15px var(--wt-font-sans);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wt-surface-2);
+  }
+
+  // Selected is marked by a heavier border AND a tint, not by color alone.
+  &--selected {
+    border: 2px solid var(--wt-primary);
+    background: var(--wt-primary-soft);
+    color: var(--wt-text);
+    font-weight: 700;
+  }
+}

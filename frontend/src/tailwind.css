@@ -1,0 +1,7 @@
+/* Tailwind v4 entry point. Used for layout/utility classes only (flex, grid, gap, spacing,
+   sizing) — colors, type and radii come from the design tokens in styles.scss, per
+   docs/design/design-system.md build notes and .claude/docs/conventions-frontend.md
+   ("Tokens live as CSS custom properties; components consume tokens, never hardcoded
+   values"). Tailwind's default spacing scale (0.25rem = 4px) already matches the
+   project's 4px grid, so no @theme customization is needed. */
+@import 'tailwindcss';

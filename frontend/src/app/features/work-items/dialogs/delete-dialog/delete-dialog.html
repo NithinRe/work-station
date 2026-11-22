@@ -1,0 +1,111 @@
+@if (step() === 1) {
+  <div class="dialog">
+    <div class="dialog-header">
+      <div class="header-text">
+        <div class="dialog-eyebrow">STEP 1 OF 2</div>
+        <h2 mat-dialog-title class="dialog-title">Delete "{{ item.title }}"?</h2>
+      </div>
+      <button type="button" mat-icon-button aria-label="Close" (click)="keepItem()">
+        <app-icon name="close" />
+      </button>
+    </div>
+
+    <mat-dialog-content class="dialog-content">
+      <div class="form-grid form-grid--single">
+        <p class="dialog-message">
+          Deleting removes this work item, its
+          <b class="emphasis"
+            >{{ data.eventCount }} history {{ data.eventCount === 1 ? 'entry' : 'entries' }}</b
+          >
+          and
+          <b class="emphasis"
+            >{{ data.artifactCount }} {{ data.artifactCount === 1 ? 'link' : 'links' }}</b
+          >
+          permanently. This can't be undone.
+        </p>
+
+        <div class="off-ramp">
+          <app-icon name="lightbulb" />
+          <div>
+            <div class="off-ramp-title">No longer doing this work?</div>
+            <div class="off-ramp-body">
+              Mark it Cancelled instead. It moves to the bottom of your list and keeps its history,
+              so you'll know later why it stopped.
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-dialog-content>
+
+    <mat-dialog-actions class="dialog-actions">
+      <button type="button" class="text-danger-btn" (click)="goToStep2()" cdkFocusInitial>
+        Continue to delete
+      </button>
+      <span class="spacer"></span>
+      <button type="button" mat-button (click)="keepItem()">Keep item</button>
+      <button type="button" mat-flat-button color="primary" (click)="cancelInstead()">
+        Mark cancelled instead
+      </button>
+    </mat-dialog-actions>
+  </div>
+} @else {
+  <div class="dialog">
+    <div class="dialog-header">
+      <div class="header-text">
+        <div class="dialog-eyebrow">STEP 2 OF 2</div>
+        <h2 mat-dialog-title class="dialog-title">Delete permanently</h2>
+      </div>
+      <button type="button" mat-icon-button aria-label="Close" (click)="keepItem()">
+        <app-icon name="close" />
+      </button>
+    </div>
+
+    <mat-dialog-content class="dialog-content">
+      <div class="form-grid form-grid--single">
+        <div class="field">
+          <p class="dialog-message">To confirm, type the work item's title exactly as shown:</p>
+          <div class="title-chip">{{ item.title }}</div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="del-confirm">Work item title</label>
+          <mat-form-field
+            appearance="outline"
+            subscriptSizing="dynamic"
+            [class.confirm-field--match]="matches()"
+          >
+            <input
+              id="del-confirm"
+              matInput
+              type="text"
+              autocomplete="off"
+              [ngModel]="typed()"
+              (ngModelChange)="typed.set($event)"
+            />
+          </mat-form-field>
+          <span class="field-hint" [class.field-hint--danger]="matches()">
+            {{
+              matches()
+                ? 'Title matches. Deleting removes the item, its history and links.'
+                : 'The button unlocks when the title matches exactly.'
+            }}
+          </span>
+        </div>
+      </div>
+    </mat-dialog-content>
+
+    <mat-dialog-actions class="dialog-actions">
+      <span class="spacer"></span>
+      <button type="button" mat-button (click)="keepItem()">Keep item</button>
+      <button
+        type="button"
+        mat-flat-button
+        color="warn"
+        [disabled]="!matches() || deleting()"
+        (click)="deletePermanently()"
+      >
+        Delete permanently
+      </button>
+    </mat-dialog-actions>
+  </div>
+}

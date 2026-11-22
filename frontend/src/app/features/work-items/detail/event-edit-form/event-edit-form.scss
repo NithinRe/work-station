@@ -1,0 +1,41 @@
+// Inline history-entry edit. Field styles come from shared/styles/form.scss, the same
+// pattern as the dialogs; only the panel around them lives here.
+
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: var(--wt-surface-2);
+  border-radius: var(--wt-radius-control);
+}
+
+// The panel is narrower than a dialog, so the fields sit a little closer together.
+.form-grid {
+  --form-col-gap: 16px;
+  --form-row-gap: 16px;
+}
+
+.error-text {
+  font-size: 13px;
+  color: var(--wt-danger-text);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// Phone touch targets are at least 44px, matching the dialogs.
+@media (max-width: 640px) {
+  .actions {
+    --mat-button-text-container-height: 44px;
+    --mat-button-filled-container-height: 44px;
+  }
+}
+
+.spacer {
+  flex-grow: 1;
+}

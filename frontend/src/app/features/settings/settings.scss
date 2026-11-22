@@ -1,0 +1,398 @@
+@use '../../shared/styles/primary-hover' as hover;
+
+:host {
+  display: block;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.settings-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.page-header {
+  height: 64px;
+  flex: none;
+  padding: 0 var(--wt-space-8);
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--wt-divider);
+}
+
+.page-title {
+  margin: 0;
+  font: var(--wt-font-page-title);
+}
+
+.page-body {
+  padding: var(--wt-space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--wt-space-6);
+  max-width: 800px;
+}
+
+.section-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.section-title {
+  margin: 0;
+  font: var(--wt-font-section-title);
+}
+
+.section-body {
+  font-size: 14px;
+  color: var(--wt-muted);
+}
+
+// Three across when there's room; on a phone they stack instead of running off
+// the right edge.
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--wt-space-6);
+}
+
+.tile {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wt-space-3);
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.preview {
+  height: 136px;
+  border-radius: var(--wt-radius-card);
+  overflow: hidden;
+  border: 1px solid var(--wt-border-strong);
+  display: flex;
+}
+
+.tile--selected .preview {
+  border: 2px solid var(--wt-primary);
+}
+
+.preview-side {
+  width: 28%;
+}
+
+.preview-main {
+  flex: 1;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preview-line {
+  height: 12px;
+  border-radius: 2px;
+}
+
+.preview-line--title {
+  height: 8px;
+  width: 60%;
+}
+
+.preview--light {
+  background: #ffffff;
+
+  .preview-side {
+    background: #f7f7f7;
+  }
+
+  .preview-line {
+    background: #e8e8e8;
+  }
+
+  .preview-line--title {
+    background: #111111;
+  }
+}
+
+.preview--dark {
+  background: #141414;
+
+  .preview-side {
+    background: #0e0e0e;
+  }
+
+  .preview-line {
+    background: #262626;
+  }
+
+  .preview-line--title {
+    background: #f2f2f2;
+  }
+}
+
+.preview-split {
+  display: flex;
+  width: 100%;
+}
+
+.preview-half {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+
+  .preview-side {
+    width: 40%;
+  }
+
+  .preview-line {
+    height: 10px;
+  }
+}
+
+.preview-half--light {
+  background: #ffffff;
+
+  .preview-side {
+    background: #f7f7f7;
+  }
+
+  .preview-line {
+    background: #e8e8e8;
+  }
+
+  .preview-line--title {
+    background: #111111;
+  }
+}
+
+.preview-half--dark {
+  background: #141414;
+
+  .preview-side {
+    background: #0e0e0e;
+  }
+
+  .preview-line {
+    background: #262626;
+  }
+
+  .preview-line--title {
+    background: #f2f2f2;
+  }
+}
+
+.tile-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.radio-dot {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 10px;
+  border: 2px solid var(--wt-subtle);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &--selected {
+    border-color: var(--wt-primary);
+
+    &::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 5px;
+      background: var(--wt-primary);
+    }
+  }
+}
+
+// Shortcuts, Data & backups and About: one scrolling page (D67), each section set
+// off from the one above by a hairline.
+.section {
+  padding-top: var(--wt-space-6);
+  border-top: 1px solid var(--wt-divider);
+  display: flex;
+  flex-direction: column;
+  gap: var(--wt-space-4);
+}
+
+.facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--wt-space-4);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--wt-divider);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.fact-label {
+  font: var(--wt-font-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wt-muted);
+}
+
+.fact-value {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--wt-space-2) var(--wt-space-3);
+  font: var(--wt-font-body);
+  color: var(--wt-text);
+  min-width: 0;
+}
+
+// File paths are long and have no spaces: let them break anywhere rather than
+// push the page sideways.
+.path {
+  font: 400 13px/1.5 var(--wt-font-mono);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.muted {
+  color: var(--wt-muted);
+}
+
+// Same look as the detail page's "Copy path" button.
+.small-btn {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--wt-radius-control);
+  border: 1px solid var(--wt-border-strong);
+  background: var(--wt-surface);
+  font: 600 12px var(--wt-font-sans);
+  color: var(--wt-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wt-surface-2);
+  }
+}
+
+.primary-btn {
+  height: 36px;
+  padding: 0 var(--wt-space-4);
+  border-radius: var(--wt-radius-control);
+  border: none;
+  background: var(--wt-primary);
+  font: 600 13px var(--wt-font-sans);
+  color: var(--wt-on-primary);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    @include hover.primary-hover-inversion;
+  }
+
+  &:disabled {
+    background: var(--wt-disabled-bg);
+    color: var(--wt-disabled-text);
+    cursor: default;
+  }
+}
+
+// Motion: three plain radio rows. No previews, since a picture can't show motion.
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--wt-space-3);
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wt-space-3);
+  padding: var(--wt-space-3) var(--wt-space-4);
+  border: 1px solid var(--wt-border-strong);
+  border-radius: var(--wt-radius-card);
+  background: var(--wt-surface);
+  color: var(--wt-text);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wt-surface-2);
+  }
+
+  &--selected {
+    // Inset shadow draws the 2px selected border without shifting the content.
+    box-shadow: inset 0 0 0 1px var(--wt-primary);
+    border-color: var(--wt-primary);
+  }
+}
+
+.choice-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choice-label {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.choice-hint {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--wt-muted);
+}
+
+.action-row,
+.load-error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wt-space-3);
+}
+
+.inline-error {
+  margin: 0;
+  font: var(--wt-font-body);
+  color: var(--wt-danger-text);
+}
+
+@media (max-width: 640px) {
+  .page-header,
+  .page-body {
+    padding-left: var(--wt-space-4);
+    padding-right: var(--wt-space-4);
+  }
+
+  .fact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--wt-space-1);
+  }
+
+  // Phone touch targets are at least 44px (WCAG 2.2 AA floor used across the app).
+  .small-btn,
+  .primary-btn {
+    min-height: 44px;
+  }
+}

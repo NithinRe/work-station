@@ -1,0 +1,82 @@
+<div class="dialog" [class.dialog--saved]="saved()" (keydown.meta.enter)="save()" (keydown.control.enter)="save()">
+  <div class="dialog-header">
+    <div class="header-text">
+      <h2 mat-dialog-title class="dialog-title">{{ isEdit ? 'Edit link' : 'Add link' }}</h2>
+      <div class="dialog-subtitle">{{ data.itemTitle }}</div>
+    </div>
+    <button type="button" mat-icon-button aria-label="Close" (click)="discard()">
+      <app-icon name="close" />
+    </button>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+    <form [formGroup]="form" class="form-grid form-grid--single">
+      <div class="field">
+        <label class="field-label" for="link-name"
+          >Name <span class="req" aria-hidden="true">*</span></label
+        >
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <input
+            id="link-name"
+            matInput
+            formControlName="file_name"
+            required
+            autocomplete="off"
+            cdkFocusInitial
+          />
+          @if (form.controls.file_name.invalid && form.controls.file_name.touched) {
+            <mat-error>Name is required.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="link-target"
+          >Web link or file path <span class="req" aria-hidden="true">*</span></label
+        >
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mono-field">
+          <input
+            id="link-target"
+            matInput
+            formControlName="link"
+            required
+            autocomplete="off"
+            (input)="onLinkInput($any($event.target).value)"
+          />
+          @if (form.controls.link.invalid && form.controls.link.touched) {
+            <mat-error>A link or file path is required.</mat-error>
+          }
+        </mat-form-field>
+        @if (isLocalPath()) {
+          <span class="field-hint local-note">
+            <span class="material-symbols-outlined" aria-hidden="true">folder</span>
+            Local file: it will show a Copy path button, because browsers can't open files from your
+            laptop directly.
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="link-description">Description (optional)</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <input
+            id="link-description"
+            matInput
+            formControlName="description"
+            placeholder="What is this file?"
+            autocomplete="off"
+          />
+        </mat-form-field>
+      </div>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <span class="required-hint">* Required</span>
+    <span class="spacer"></span>
+    <button type="button" mat-button (click)="discard()">Discard</button>
+    <button type="button" mat-flat-button color="primary" [disabled]="saving() && !saved()" (click)="save()">
+      <app-save-label [saved]="saved()">{{ isEdit ? 'Save link' : 'Add link' }}</app-save-label>
+    </button>
+  </mat-dialog-actions>
+</div>

@@ -1,0 +1,109 @@
+@if (store.loading() && !store.loaded()) {
+  <div class="state-pane">
+    <mat-spinner diameter="32" />
+    <p>Loading work items…</p>
+  </div>
+} @else if (store.error() && !store.loaded()) {
+  <div class="state-pane">
+    <span class="material-symbols-outlined state-icon" aria-hidden="true">error</span>
+    <p>{{ store.error() }}</p>
+    <button type="button" class="retry-btn" (click)="retry()">Try again</button>
+  </div>
+} @else if (store.isFirstVisit()) {
+  <div class="empty-first-visit">
+    <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 48px; color: var(--wt-subtle)">playlist_add</span>
+    <div class="empty-title">No work items yet</div>
+    <div class="empty-body">
+      Add the first thing you're working on. Only title, work type, status, priority and due date
+      are required.
+    </div>
+    <button type="button" class="new-item-btn" (click)="openCreateDialog()">
+      <app-icon name="add" />
+      New work item
+    </button>
+  </div>
+} @else {
+  <div class="list-header">
+    <div class="heading-row">
+      <h1 class="page-title">{{ heading }}</h1>
+      <span class="item-count">
+        {{ store.selectedItems().length }} {{ store.selectedItems().length === 1 ? 'item' : 'items' }}
+        @if (key() === 'open' && overdueInSelection > 0) {
+          · {{ overdueInSelection }} overdue
+        }
+      </span>
+    </div>
+    <div class="search-box">
+      <app-icon name="search" />
+      <input
+        #searchBox
+        type="search"
+        aria-label="Search work items"
+        placeholder="Search work items"
+        title="Searches titles, requesters, current context and next actions"
+        [value]="store.search()"
+        (input)="onSearchInput($any($event.target).value)"
+      />
+      <span class="key-hint" aria-hidden="true">/</span>
+    </div>
+  </div>
+
+  @if (store.searchedItems().length === 0) {
+    <div class="state-pane">
+      <span class="material-symbols-outlined state-icon" aria-hidden="true">search_off</span>
+      <p>No work items match here.</p>
+    </div>
+  } @else {
+    <div role="table" [attr.aria-label]="heading + ' work items'" class="table">
+      <div role="row" class="table-header">
+        <!-- D65: the group headings already name the priority, so the label is for screen readers only. -->
+        <span role="columnheader"><span class="visually-hidden">Priority</span></span>
+        <span role="columnheader">Title</span>
+        <span role="columnheader">Work type</span>
+        <span role="columnheader">Status</span>
+        <span role="columnheader">Next action</span>
+        <span role="columnheader">Requester</span>
+        <span role="columnheader" class="align-right">Due</span>
+      </div>
+
+      @if (key() === 'done' || key() === 'cancelled') {
+        @for (item of store.searchedItems(); track item.work_item_id) {
+          <a role="row" class="table-row" [routerLink]="['/items', item.work_item_id]">
+            <span role="cell"><app-priority-square [priority]="item.priority" /></span>
+            <span role="cell" class="cell-title" [appTruncateTooltip]="item.title">{{ item.title }}</span>
+            <span role="cell" class="cell-muted" [appTruncateTooltip]="item.work_type">{{ item.work_type }}</span>
+            <span role="cell"><app-status-tag [status]="item.status" /></span>
+            <span role="cell" class="cell-clip" [appTruncateTooltip]="item.next_action ?? ''">{{ item.next_action ?? '—' }}</span>
+            <span role="cell" class="cell-muted" [appTruncateTooltip]="item.requester">{{ item.requester }}</span>
+            <span role="cell" class="align-right cell-date">{{ item.due_date }}</span>
+          </a>
+        }
+      } @else {
+        @for (group of store.groupedItems(); track group.priority) {
+          <div role="row" class="group-heading">
+            {{ priorityHeading[group.priority] }}<span class="group-count">{{ group.items.length }}</span>
+          </div>
+          @for (item of group.items; track item.work_item_id) {
+            <a
+              role="row"
+              class="table-row"
+              [class.table-row--overdue]="item.is_overdue"
+              [class.table-row--paused]="item.status === 'Paused'"
+              [routerLink]="['/items', item.work_item_id]"
+            >
+              <span role="cell"><app-priority-square [priority]="item.priority" [dim]="item.status === 'Paused'" /></span>
+              <span role="cell" class="cell-title" [appTruncateTooltip]="item.title">{{ item.title }}</span>
+              <span role="cell" class="cell-muted" [appTruncateTooltip]="item.work_type">{{ item.work_type }}</span>
+              <span role="cell"><app-status-tag [status]="item.status" /></span>
+              <span role="cell" class="cell-clip" [appTruncateTooltip]="item.next_action ?? ''">{{ item.next_action ?? '—' }}</span>
+              <span role="cell" class="cell-muted" [appTruncateTooltip]="item.requester">{{ item.requester }}</span>
+              <span role="cell" class="align-right cell-date" [class.cell-date--overdue]="item.is_overdue">
+                {{ item.is_overdue ? daysLateFor(item) : item.due_date }}
+              </span>
+            </a>
+          }
+        }
+      }
+    </div>
+  }
+}

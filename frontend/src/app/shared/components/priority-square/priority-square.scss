@@ -1,0 +1,28 @@
+.square {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--wt-radius-tag);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 12px/1 var(--wt-font-mono);
+}
+
+.square--p1 {
+  background: var(--wt-priority-1-bg);
+  color: var(--wt-priority-1-fg);
+}
+
+.square--p2 {
+  background: var(--wt-priority-2-bg);
+  color: var(--wt-priority-2-fg);
+}
+
+.square--p3 {
+  background: var(--wt-priority-3-bg);
+  color: var(--wt-priority-3-fg);
+}
+
+.square--dim {
+  opacity: 0.7;
+}

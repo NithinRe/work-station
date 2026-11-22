@@ -1,0 +1,286 @@
+@use '../../../shared/styles/primary-hover' as hover;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.state-pane {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wt-space-2);
+  color: var(--wt-muted);
+  text-align: center;
+  padding: var(--wt-space-8);
+}
+
+.state-icon {
+  font-size: 40px;
+  color: var(--wt-subtle);
+}
+
+.retry-btn {
+  height: 36px;
+  padding: 0 var(--wt-space-4);
+  border-radius: var(--wt-radius-control);
+  border: 1px solid var(--wt-border-strong);
+  background: var(--wt-surface);
+  color: var(--wt-text);
+  font: 600 13px var(--wt-font-sans);
+  cursor: pointer;
+}
+
+.empty-first-visit {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-bottom: 80px;
+  text-align: center;
+}
+
+.empty-title {
+  font: var(--wt-font-section-title);
+}
+
+.empty-body {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--wt-muted);
+  max-width: 400px;
+}
+
+.new-item-btn {
+  --icon-size: 20px;
+
+  margin-top: var(--wt-space-4);
+  height: 40px;
+  padding: 0 var(--wt-space-4);
+  border-radius: var(--wt-radius-control);
+  border: none;
+  background: var(--wt-primary);
+  color: var(--wt-on-primary);
+  font: 600 14px var(--wt-font-sans);
+  display: flex;
+  align-items: center;
+  gap: var(--wt-space-2);
+  cursor: pointer;
+
+  &:hover {
+    @include hover.primary-hover-inversion;
+  }
+}
+
+.list-header {
+  flex: none;
+  min-height: 64px;
+  padding: var(--wt-space-3) var(--wt-space-8);
+  border-bottom: 1px solid var(--wt-divider);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wt-space-4);
+}
+
+.heading-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--wt-space-3);
+}
+
+.page-title {
+  margin: 0;
+  font: var(--wt-font-page-title);
+}
+
+.item-count {
+  font: var(--wt-font-label);
+  color: var(--wt-muted);
+}
+
+.search-box {
+  --icon-size: 20px;
+
+  margin-left: auto;
+  width: 360px;
+  max-width: 100%;
+  height: 36px;
+  border: 1px solid var(--wt-border-strong);
+  border-radius: var(--wt-radius-control);
+  background: var(--wt-surface);
+  display: flex;
+  align-items: center;
+  gap: var(--wt-space-2);
+  padding: 0 10px;
+  color: var(--wt-muted);
+
+  input {
+    border: none;
+    outline: none;
+    flex-grow: 1;
+    font: 14px var(--wt-font-sans);
+    color: var(--wt-text);
+    background: transparent;
+
+    &::placeholder {
+      color: var(--wt-subtle);
+    }
+  }
+}
+
+.key-hint {
+  font: var(--wt-font-label);
+  color: var(--wt-muted);
+  border: 1px solid var(--wt-border-strong);
+  border-radius: 4px;
+  padding: 0 5px;
+}
+
+.table {
+  flex-grow: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--wt-space-8) var(--wt-space-6);
+}
+
+.table-header {
+  height: 40px;
+  flex: none;
+  display: grid;
+  grid-template-columns: var(--wt-list-grid, 40px minmax(0, 1.5fr) 168px 96px minmax(0, 1.3fr) 150px 120px);
+  gap: var(--wt-space-3);
+  align-items: center;
+  border-bottom: 1px solid var(--wt-divider);
+  // Same metadata style as the group headings and sidebar section labels (D65).
+  font: var(--wt-font-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wt-muted);
+  position: sticky;
+  top: 0;
+  background: var(--wt-surface);
+}
+
+.group-heading {
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--wt-space-2);
+  padding-bottom: var(--wt-space-2);
+  font: var(--wt-font-label);
+  letter-spacing: 0.06em;
+  color: var(--wt-muted);
+}
+
+.group-count {
+  font-weight: 400;
+}
+
+.table-row {
+  height: 44px;
+  flex: none;
+  display: grid;
+  grid-template-columns: var(--wt-list-grid, 40px minmax(0, 1.5fr) 168px 96px minmax(0, 1.3fr) 150px 120px);
+  gap: var(--wt-space-3);
+  align-items: center;
+  padding: 0 var(--wt-space-2);
+  margin: 0 calc(var(--wt-space-2) * -1);
+  border-radius: var(--wt-radius-control);
+  border-bottom: 1px solid var(--wt-divider);
+  text-decoration: none;
+  font-size: 14px;
+  color: var(--wt-text);
+
+  &:hover {
+    background: var(--wt-surface-2);
+  }
+
+  &--overdue {
+    background: var(--wt-od-bg);
+
+    &:hover {
+      background: var(--wt-od-bg);
+      filter: brightness(0.97);
+    }
+  }
+
+  &--paused {
+    color: var(--wt-muted);
+  }
+}
+
+.cell-title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cell-muted {
+  font-size: 13px;
+  color: var(--wt-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cell-clip {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cell-date {
+  font-family: var(--wt-font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+
+  &--overdue {
+    color: var(--wt-od-text);
+    font-weight: 700;
+  }
+}
+
+.align-right {
+  text-align: right;
+}
+
+// Narrower windows: drop the least essential columns rather than let the table
+// scroll sideways (P, Title, Status and Due always stay). Both `.table-header` and
+// `.table-row` read the same `--wt-list-grid` variable, so the columns stay aligned.
+// Column order is fixed (P, Title, Work type, Status, Next action, Requester, Due),
+// so the 3rd/6th-child selectors below reliably target Work type/Requester in both
+// the header and every row without adding a class to every cell.
+@media (max-width: 1100px) {
+  .table {
+    // Requester (150px) dropped; Work type still shown.
+    --wt-list-grid: 40px minmax(0, 1.5fr) 168px 96px minmax(0, 1.3fr) 120px;
+  }
+
+  .table-header > *:nth-child(6),
+  .table-row > *:nth-child(6) {
+    display: none;
+  }
+}
+
+@media (max-width: 950px) {
+  .table {
+    // Requester and Work type (168px) both dropped.
+    --wt-list-grid: 40px minmax(0, 1.5fr) 96px minmax(0, 1.3fr) 120px;
+  }
+
+  .table-header > *:nth-child(3),
+  .table-row > *:nth-child(3) {
+    display: none;
+  }
+}

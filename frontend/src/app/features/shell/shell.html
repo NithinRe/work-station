@@ -1,0 +1,106 @@
+<div class="shell">
+  <aside class="sidebar" [class.sidebar--rail]="sidebarCollapsed()" [class.sidebar--animated]="sidebarAnimated()">
+    <div class="brand-row">
+      <div class="brand" aria-label="Work Station" title="Work Station">
+        <app-logo />
+        <span class="brand-name">Work Station</span>
+      </div>
+      <button
+        type="button"
+        class="sidebar-toggle"
+        [attr.aria-label]="sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        [attr.aria-expanded]="!sidebarCollapsed()"
+        [title]="sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        (click)="toggleSidebar()"
+      >
+        <app-icon name="sidebar-left" />
+      </button>
+    </div>
+
+    @if (!store.isFirstVisit()) {
+      <button
+        type="button"
+        class="new-item-btn"
+        aria-label="New work item"
+        title="New work item"
+        (click)="openCreateDialog()"
+      >
+        <app-icon name="add" />
+        <span class="new-item-label">New work item</span>
+        <span class="key-hint" aria-hidden="true">N</span>
+      </button>
+    }
+
+    <nav aria-label="Views" class="nav-list">
+      @for (v of viewDefs; track v.key) {
+        <a
+          class="nav-row"
+          [routerLink]="['/view', v.key]"
+          routerLinkActive="nav-row--active"
+          [attr.aria-label]="v.label + ' (' + store.viewCounts()[v.key] + ')'"
+          [title]="v.label"
+        >
+          <app-icon class="nav-icon" [name]="v.key" />
+          <span class="nav-label">{{ v.label }}</span>
+          <span class="nav-count">{{ store.viewCounts()[v.key] }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="nav-list work-type-list">
+      <!-- D69: the heading folds the work-type list away and opens it again. -->
+      <button
+        type="button"
+        class="section-label section-toggle"
+        aria-controls="work-type-rows"
+        [attr.aria-expanded]="!workTypesCollapsed()"
+        (click)="toggleWorkTypes()"
+      >
+        WORK TYPE
+        <app-icon class="section-chevron" name="chevron-down" />
+      </button>
+      <div
+        id="work-type-rows"
+        class="work-type-rows"
+        [class.work-type-rows--collapsed]="workTypesCollapsed()"
+        [attr.inert]="workTypesCollapsed() ? '' : null"
+      >
+        <div class="work-type-rows-inner">
+          @for (t of workTypes; track t) {
+            <a
+              class="nav-row nav-row--no-icon"
+              [routerLink]="['/type', t]"
+              routerLinkActive="nav-row--active"
+              [attr.aria-label]="t + ' (' + store.workTypeCounts()[t] + ')'"
+              [title]="t"
+            >
+              <span class="nav-label">{{ t }}</span>
+              <span class="nav-count">{{ store.workTypeCounts()[t] }}</span>
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+
+    <a
+      class="nav-row settings-link"
+      routerLink="/settings"
+      routerLinkActive="nav-row--active"
+      aria-label="Settings"
+      title="Settings"
+    >
+      <app-icon class="nav-icon" name="settings" />
+      <span class="nav-label">Settings</span>
+    </a>
+  </aside>
+
+  <div class="main-area">
+    @if (serverStatus.unreachable()) {
+      <div class="server-banner" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
+        Can't reach the server. Check that Work Station's backend is running, then try again.
+      </div>
+    }
+    <router-outlet />
+  </div>
+</div>

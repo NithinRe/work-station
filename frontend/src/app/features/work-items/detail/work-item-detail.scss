@@ -1,0 +1,590 @@
+@use '../../../shared/styles/primary-hover' as hover;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.state-pane {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wt-space-2);
+  color: var(--wt-muted);
+}
+
+.state-icon {
+  font-size: 40px;
+  color: var(--wt-subtle);
+}
+
+.retry-btn {
+  height: 36px;
+  padding: 0 var(--wt-space-4);
+  border-radius: var(--wt-radius-control);
+  border: 1px solid var(--wt-border-strong);
+  background: var(--wt-surface);
+  color: var(--wt-text);
+  font: 600 13px var(--wt-font-sans);
+  cursor: pointer;
+}
+
+// Freehand icons (D60) in the top bar and link buttons: 20px beside 13px text.
+.top-bar,
+.links-block {
+  --icon-size: 20px;
+}
+
+.top-bar {
+  height: 56px;
+  flex: none;
+  padding: 0 var(--wt-space-6);
+  border-bottom: 1px solid var(--wt-divider);
+  display: flex;
+  align-items: center;
+  gap: var(--wt-space-2);
+}
+
+.back-btn {
+  height: 32px;
+  padding: 0 12px 0 8px;
+  border-radius: var(--wt-radius-control);
+  border: none;
+  background: transparent;
+  color: var(--wt-text);
+  font: 600 13px var(--wt-font-sans);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wt-surface-2);
+  }
+}
+
+.divider {
+  width: 1px;
+  height: 24px;
+  background: var(--wt-border);
+  margin: 0 8px;
+}
+
+.nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--wt-radius-control);
+  border: 1px solid var(--wt-border-strong);
+  background: var(--wt-surface);
+  color: var(--wt-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.position-label {
+  font-family: var(--wt-font-mono);
+  font-size: 12px;
+  color: var(--wt-muted);
+  padding-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.spacer {
+  flex-grow: 1;
+}
+
+.chrome-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--wt-radius-control);
+  border: 1px solid var(--wt-border-strong);
+  background: var(--wt-surface);
+  font: 600 13px var(--wt-font-sans);
+  color: var(--wt-text);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wt-surface-2);
+  }
+}
+
+.primary-btn {
+  height: 32px;
+  padding: 0 14px 0 10px;
+  border-radius: var(--wt-radius-control);
+  border: none;
+  background: var(--wt-primary);
+  font: 600 13px var(--wt-font-sans);
+  color: var(--wt-on-primary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+
+  &:hover {
+    @include hover.primary-hover-inversion;
+  }
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--wt-radius-control);
+  border: none;
+  background: transparent;
+  color: var(--wt-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wt-surface-2);
+  }
+
+  &--accent {
+    color: var(--wt-primary);
+  }
+}
+
+// matMenuItemIcon puts the icon in Material's icon slot so it centres with the
+// text. Only Delete is red: Mark cancelled can be undone with Reopen.
+.menu-icon {
+  --icon-size: 18px;
+  margin-right: 10px;
+  color: var(--wt-muted);
+
+  &--danger {
+    color: var(--wt-danger-text);
+  }
+}
+
+.body {
+  flex-grow: 1;
+  overflow: hidden;
+  display: flex;
+}
+
+// The column fills all space left of the facts panel so the panel always meets
+// the window's right edge. Readable line length is capped on the column's
+// children instead: capping the column itself left an empty strip to the right
+// of the panel on wide windows.
+.notes-col {
+  flex-grow: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--wt-space-8) 40px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wt-space-6);
+
+  > * {
+    max-width: 760px;
+  }
+}
+
+.item-title {
+  margin: 0;
+  font: var(--wt-font-page-title);
+}
+
+.next-action-box {
+  background: var(--wt-surface-2);
+  border-radius: var(--wt-radius-card);
+  padding: var(--wt-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.box-label {
+  font: var(--wt-font-label);
+  letter-spacing: 0.06em;
+  color: var(--wt-muted);
+}
+
+.box-value {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.context-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.context-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.context-value {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--wt-body);
+  white-space: pre-wrap;
+}
+
+.history-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+// Baseline, not centre: the smaller mono count otherwise sits higher than the
+// word, like a superscript (owner's feedback, D64).
+.history-heading {
+  height: 32px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.history-count {
+  font-family: var(--wt-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--wt-muted);
+}
+
+.history-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--wt-muted);
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 16px;
+  bottom: 16px;
+  width: 1px;
+  background: var(--wt-border);
+}
+
+// D64: the origin row ends the line with a dot at "Created <date>". The line's
+// bottom: 16px lands on the dot's centre (the row is 32px tall).
+.timeline-origin {
+  display: flex;
+  align-items: center;
+  gap: var(--wt-space-4);
+  height: 32px;
+  margin-top: var(--wt-space-1);
+}
+
+.origin-slot {
+  width: 32px;
+  flex: none;
+  display: flex;
+  justify-content: center;
+  z-index: 1;
+}
+
+.origin-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--wt-muted);
+  // One soft pulse when the page opens, then still (owner's pick). No loop, and
+  // none at all with Reduce motion.
+  animation: origin-pulse 900ms ease-out 300ms 1 both;
+}
+
+.origin-label {
+  font-family: var(--wt-font-mono);
+  font-size: 12px;
+  color: var(--wt-muted);
+}
+
+@keyframes origin-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wt-muted) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--wt-muted) 0%, transparent);
+  }
+}
+
+.timeline-entry {
+  display: flex;
+  gap: var(--wt-space-4);
+  padding: var(--wt-space-2) 0;
+  position: relative;
+}
+
+.timeline-dot {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 16px;
+  background: var(--wt-bg);
+  border: 1px solid var(--wt-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+
+  app-event-icon {
+    --icon-size: 18px;
+    color: var(--wt-muted);
+  }
+}
+
+.timeline-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+.timeline-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.timeline-type {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.timeline-date {
+  font-family: var(--wt-font-mono);
+  font-size: 12px;
+  color: var(--wt-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+// Hidden until the entry is hovered or anything in it has keyboard focus (D58).
+// Touch screens have no hover, so there it stays visible. opacity (not display)
+// keeps the button in the tab order and holds its space so rows don't shift.
+// 32px is the desktop minimum click target; the negative margin keeps the
+// row's height as it was, so entries don't spread apart.
+.edit-event-btn {
+  height: 32px;
+  margin: -4px 0;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: var(--wt-muted);
+  font: 600 12px var(--wt-font-sans);
+  cursor: pointer;
+  opacity: 0;
+
+  &:hover {
+    background: var(--wt-surface-2);
+    color: var(--wt-text);
+  }
+}
+
+.timeline-entry:hover .edit-event-btn,
+.timeline-entry:focus-within .edit-event-btn {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .edit-event-btn {
+    opacity: 1;
+  }
+}
+
+.timeline-summary {
+  font-size: 14px;
+}
+
+.timeline-reason {
+  font-size: 13px;
+  color: var(--wt-muted);
+}
+
+.facts-col {
+  width: 320px;
+  flex: none;
+  border-left: 1px solid var(--wt-divider);
+  padding: var(--wt-space-8) var(--wt-space-6);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wt-space-6);
+  background: var(--wt-facts);
+  overflow-x: hidden;
+}
+
+
+// Narrower windows: the facts column stacks under the notes instead of squeezing
+// beside them. The two columns share one scroll region at that point.
+@media (max-width: 1000px) {
+  .body {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .notes-col {
+    overflow-y: visible;
+    padding: var(--wt-space-6) var(--wt-space-6) 0;
+  }
+
+  .facts-col {
+    width: auto;
+    border-left: none;
+    border-top: 1px solid var(--wt-divider);
+    overflow-y: visible;
+    padding: var(--wt-space-6);
+  }
+}
+
+.facts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fact-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+}
+
+.fact-label {
+  font-size: 12px;
+  color: var(--wt-muted);
+}
+
+.fact-value {
+  font-size: 13px;
+
+  &--date {
+    font-family: var(--wt-font-mono);
+    font-size: 12px;
+  }
+
+  // Red text plus the word "Overdue", so the state doesn't rely on colour alone (D58).
+  &--overdue {
+    color: var(--wt-od-text);
+    font-weight: 600;
+  }
+}
+
+.fact-priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.links-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.links-heading {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: var(--wt-font-label);
+  letter-spacing: 0.06em;
+  color: var(--wt-muted);
+}
+
+.links-empty {
+  font-size: 13px;
+  color: var(--wt-muted);
+  margin: 0;
+}
+
+.link-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--wt-space-2) 0;
+  border-top: 1px solid var(--wt-divider);
+}
+
+.link-row-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.link-name {
+  flex-grow: 1;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Same size and grey as the edit/remove buttons beside it; green only on hover (D58).
+.link-open {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--wt-radius-control);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--wt-muted);
+
+  &:hover {
+    background: var(--wt-surface-2);
+    color: var(--wt-primary);
+  }
+}
+
+.link-path {
+  font-size: 11px;
+  color: var(--wt-muted);
+  font-family: var(--wt-font-mono);
+  word-break: break-all;
+}
+
+.copy-path-btn {
+  align-self: flex-start;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--wt-radius-control);
+  border: 1px solid var(--wt-border-strong);
+  background: var(--wt-surface);
+  font: 600 12px var(--wt-font-sans);
+  color: var(--wt-text);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.link-local-note {
+  font-size: 12px;
+  color: var(--wt-muted);
+}

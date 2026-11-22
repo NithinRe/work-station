@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Work Station — per-user LaunchAgent.
+
+  This file is a TEMPLATE: the __PLACEHOLDER__ tokens below are filled in
+  by ops/install.sh with absolute paths for this machine, then written to
+  ~/Library/LaunchAgents/com.workstation.app.plist. Do not load this file
+  directly — install.sh renders and installs the real copy.
+
+  Key choices (verified against `man launchd.plist` on this machine):
+    - RunAtLoad + KeepAlive: the app starts the moment you log in, and
+      launchd restarts it if it ever crashes or is killed.
+    - ThrottleInterval: launchd's own default (10s) between restarts, set
+      explicitly so a crash loop can't hammer the machine — if the app is
+      broken it will keep retrying quietly every 10s instead of pinning a
+      CPU core.
+    - WorkingDirectory: the backend/ folder, because wsgi.py resolves the
+      frontend build and default data paths relative to where it's run
+      from (see backend/README.md).
+    - No EnvironmentVariables block: WORK_STATION_PORT, _DB_PATH and
+      _BACKUP_DIR all have sensible defaults (backend/app/config.py,
+      backend/wsgi.py) that are correct for the always-on setup, so there
+      is nothing to override (YAGNI).
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.workstation.app</string>
+
+	<key>ProgramArguments</key>
+	<array>
+		<string>__PYTHON_BIN__</string>
+		<string>__WSGI_PATH__</string>
+	</array>
+
+	<key>WorkingDirectory</key>
+	<string>__WORKING_DIR__</string>
+
+	<key>RunAtLoad</key>
+	<true/>
+
+	<key>KeepAlive</key>
+	<true/>
+
+	<key>ThrottleInterval</key>
+	<integer>10</integer>
+
+	<key>StandardOutPath</key>
+	<string>__STDOUT_LOG__</string>
+
+	<key>StandardErrorPath</key>
+	<string>__STDERR_LOG__</string>
+</dict>
+</plist>

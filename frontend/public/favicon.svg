@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Work Station</title>
+  <rect width="64" height="64" rx="14" fill="#111111"/>
+  <path fill="#ffffff" d="M39.83 23.98 36.97 23.13V21.93H44.65V23.13L42.23 23.97L36.57 42.43H33.99L27.37 26.04L28.56 25.82L21.95 42.43H19.36L13.53 24.23L10.65 23.13V21.93H21.08V23.13L18.17 24.08L22.56 38.22L21.46 38.2L27.97 21.57H30.31L36.93 38.17L35.86 38.16Z"/>
+  <rect x="46.85" y="35.93" width="6.5" height="6.5" rx="1.5" fill="#ffffff"/>
+</svg>

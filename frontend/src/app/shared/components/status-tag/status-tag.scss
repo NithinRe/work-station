@@ -1,0 +1,34 @@
+.tag {
+  height: 22px;
+  padding: 0 var(--wt-space-2);
+  border-radius: var(--wt-radius-tag);
+  display: inline-flex;
+  align-items: center;
+  font: var(--wt-font-tag);
+  white-space: nowrap;
+}
+
+.tag--active {
+  background: var(--wt-status-active-bg);
+  color: var(--wt-status-active-fg);
+}
+
+.tag--waiting {
+  background: var(--wt-status-waiting-bg);
+  color: var(--wt-status-waiting-fg);
+}
+
+.tag--paused {
+  background: var(--wt-status-paused-bg);
+  color: var(--wt-status-paused-fg);
+}
+
+.tag--done {
+  background: var(--wt-status-done-bg);
+  color: var(--wt-status-done-fg);
+}
+
+.tag--cancelled {
+  background: var(--wt-status-cancelled-bg);
+  color: var(--wt-status-cancelled-fg);
+}

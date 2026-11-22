@@ -1,0 +1,107 @@
+// The frame every work-item dialog shares (D56): heading and close button pinned at the
+// top, a body that alone scrolls, and a footer pinned at the bottom. The fields inside
+// follow shared/styles/form.scss; each dialog lists both files in its styleUrls.
+
+.dialog {
+  --form-pad-x: 28px;
+
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .dialog {
+    --form-pad-x: 16px;
+    // Phone touch targets are at least 44px (WCAG 2.2 AA floor used across the app).
+    --mat-button-text-container-height: 44px;
+    --mat-button-filled-container-height: 44px;
+  }
+
+  .dialog-header .mat-mdc-icon-button {
+    --mat-icon-button-state-layer-size: 44px;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    // Keeps the enlarged button's icon where the 32px one sat.
+    margin: -6px -6px 0 0;
+  }
+}
+
+.dialog-header {
+  flex: none;
+  padding: 24px var(--form-pad-x) 12px;
+  display: flex;
+  // Top-aligned so the close button stays level with the heading's first line when
+  // a long heading wraps or a subtitle sits below it.
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.header-text {
+  flex-grow: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dialog-title {
+  margin: 0;
+  font: var(--wt-font-page-title);
+  overflow-wrap: anywhere;
+}
+
+.dialog-subtitle {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--wt-muted);
+  overflow-wrap: anywhere;
+}
+
+// Small caps line above a heading, e.g. "STEP 1 OF 2".
+.dialog-eyebrow {
+  font: var(--wt-font-label);
+  letter-spacing: 0.06em;
+  color: var(--wt-muted);
+}
+
+.dialog-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  // Generous bottom space so the last field, its hint and any error can scroll
+  // fully clear of the footer. !important beats mat-dialog-content's own padding.
+  padding: 8px var(--form-pad-x) 28px !important;
+}
+
+// Explanatory text at the top of a confirmation dialog's body.
+.dialog-message {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--wt-muted);
+  margin: 0;
+}
+
+.dialog-actions {
+  flex: none;
+  padding: 16px var(--form-pad-x) !important;
+  border-top: 1px solid var(--wt-divider);
+  display: flex;
+  align-items: center;
+  // On a phone a long action row wraps rather than pushing buttons off-screen.
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.spacer {
+  flex-grow: 1;
+}
+
+// While "✓ Saved" shows (D68), the dialog ignores clicks: the close button or
+// Discard would otherwise close it without its result, and the page behind would
+// keep showing the old data.
+.dialog--saved {
+  pointer-events: none;
+}

@@ -1,0 +1,392 @@
+@use '../../shared/styles/primary-hover' as hover;
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 240px;
+  flex: none;
+  background: var(--wt-bg);
+  border-right: 1px solid var(--wt-border);
+  display: flex;
+  flex-direction: column;
+  padding: var(--wt-space-4) var(--wt-space-3);
+  gap: var(--wt-space-6);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+// D68: collapsing and expanding slides instead of snapping. Labels shrink to zero
+// width and fade (rather than disappearing at once), so the icons glide into the
+// rail instead of jumping. Enabled only once the owner has used the toggle, so the
+// first paint never animates.
+$sidebar-ease: 220ms cubic-bezier(0.2, 0, 0, 1);
+
+.sidebar--animated {
+  transition: width $sidebar-ease;
+
+  .brand-row,
+  .brand,
+  .new-item-btn,
+  .nav-row {
+    transition:
+      padding $sidebar-ease,
+      gap $sidebar-ease;
+  }
+
+  .brand,
+  .brand-name,
+  .new-item-label,
+  .nav-label,
+  .nav-count {
+    transition:
+      max-width $sidebar-ease,
+      opacity 160ms ease;
+  }
+
+  .new-item-btn .key-hint {
+    transition:
+      max-width $sidebar-ease,
+      padding $sidebar-ease,
+      border-width $sidebar-ease,
+      opacity 160ms ease;
+  }
+
+  // The work-type list can't shrink like a label (it's whole rows), so on expand
+  // it fades in once the sidebar is nearly open.
+  .work-type-list {
+    animation: sidebar-fade-in 180ms ease 120ms both;
+  }
+}
+
+@keyframes sidebar-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wt-space-1);
+}
+
+// D61: collapses the sidebar to the icon rail on wide windows.
+.sidebar-toggle {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: none;
+  border-radius: var(--wt-radius-control);
+  background: transparent;
+  color: var(--wt-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  --icon-size: 20px;
+
+  &:hover {
+    background: var(--wt-nav-hover-bg);
+    color: var(--wt-text);
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--wt-space-2);
+  padding-left: var(--wt-space-2);
+  height: 32px;
+  min-width: 0;
+  max-width: 200px;
+  overflow: hidden;
+  // The name shares the row with the collapse button; the ellipsis is a safety net.
+  font: 500 18px/1.2 var(--wt-font-serif);
+}
+
+.brand-name {
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.new-item-btn {
+  --icon-size: 20px;
+  height: 40px;
+  border-radius: var(--wt-radius-control);
+  border: none;
+  background: var(--wt-primary);
+  color: var(--wt-on-primary);
+  font: 600 14px var(--wt-font-sans);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wt-space-2);
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    @include hover.primary-hover-inversion;
+  }
+}
+
+.new-item-label {
+  max-width: 140px;
+  overflow: hidden;
+}
+
+.key-hint {
+  font: var(--wt-font-label);
+  opacity: 0.8;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 4px;
+  max-width: 24px;
+  overflow: hidden;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.section-label {
+  height: 32px;
+  padding: 0 var(--wt-space-2);
+  display: flex;
+  align-items: center;
+  font: var(--wt-font-label);
+  letter-spacing: 0.06em;
+  color: var(--wt-muted);
+}
+
+// D69: the WORK TYPE heading is a button that folds the list away.
+.section-toggle {
+  width: 100%;
+  border: none;
+  border-radius: var(--wt-radius-control);
+  background: transparent;
+  justify-content: space-between;
+  cursor: pointer;
+  --icon-size: 16px;
+
+  &:hover {
+    background: var(--wt-nav-hover-bg);
+    color: var(--wt-text);
+  }
+}
+
+// Points down when open, right when folded.
+.section-chevron {
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+
+  [aria-expanded='false'] > & {
+    transform: rotate(-90deg);
+  }
+}
+
+// Folding animates the height via a 1fr → 0fr grid row, which (unlike height:
+// auto) can transition. inert (set in the template) takes the hidden links out of
+// the tab order and away from screen readers.
+.work-type-rows {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 220ms cubic-bezier(0.2, 0, 0, 1);
+
+  &--collapsed {
+    grid-template-rows: 0fr;
+  }
+}
+
+.work-type-rows-inner {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-row {
+  height: 32px;
+  padding: 0 var(--wt-space-2);
+  border-radius: var(--wt-radius-control);
+  display: flex;
+  align-items: center;
+  gap: var(--wt-space-2);
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--wt-text);
+
+  &:hover {
+    background: var(--wt-nav-hover-bg);
+  }
+
+  &--active {
+    background: var(--wt-nav-selected-bg);
+    font-weight: 600;
+
+    // Muted grey on the selected background measured 4.35:1, under the 4.5:1 AA minimum.
+    .nav-count,
+    .nav-icon {
+      color: var(--wt-text);
+    }
+  }
+}
+
+.nav-icon {
+  font-size: 18px;
+  color: var(--wt-muted);
+}
+
+// Work types have no icon (D58). The label starts where the status rows' labels
+// start: row padding + the 18px icon + the icon-label gap.
+.nav-row--no-icon {
+  padding-left: calc(var(--wt-space-2) + 18px + var(--wt-space-2));
+}
+
+.nav-label {
+  flex-grow: 1;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-count {
+  max-width: 40px;
+  overflow: hidden;
+  font-family: var(--wt-font-mono);
+  font-size: 12px;
+  color: var(--wt-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-link {
+  margin-top: auto;
+}
+
+.main-area {
+  flex-grow: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  // Only the sidebar sits on the grey page color; the main content canvas is a
+  // white surface (List.dc.html / Detail.dc.html — the sidebar's own explicit
+  // --wt-bg is what carves the grey area out, not the app's base background).
+  background: var(--wt-surface);
+}
+
+.server-banner {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--wt-space-2);
+  padding: var(--wt-space-2) var(--wt-space-6);
+  background: var(--wt-od-bg);
+  color: var(--wt-od-text);
+  border-bottom: 1px solid var(--wt-od-border);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+// The icon rail, used on narrow windows (e.g. a half-width 960px split screen, D55)
+// instead of letting the page scroll sideways, and whenever the owner collapses the
+// sidebar (D61). Labels and counts hide; icons, active state and hover remain, and
+// every row keeps its text as an accessible name (aria-label) even though it isn't
+// shown, so the rail stays usable with a screen reader.
+@mixin icon-rail {
+  width: 64px;
+
+  // Shrunk to nothing rather than display: none, so the collapse can animate
+  // (.sidebar--animated). They are text only, never focusable, and every row keeps
+  // its aria-label and title.
+  .brand-name,
+  .new-item-label,
+  .nav-label,
+  .nav-count {
+    max-width: 0;
+    opacity: 0;
+  }
+
+  .new-item-btn .key-hint {
+    max-width: 0;
+    padding: 0;
+    border-width: 0;
+    opacity: 0;
+  }
+
+  // Work types have no icons (D58), so the rail has nothing to show for them and
+  // the whole section hides rather than showing ambiguous letters.
+  .work-type-list {
+    display: none;
+  }
+
+  .brand {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .new-item-btn {
+    padding: 0;
+    gap: 0;
+  }
+
+  // Rows keep their full (40px) width; the left padding centres the 18px icon.
+  .nav-row {
+    padding-left: 11px;
+    gap: 0;
+  }
+}
+
+// Collapsed by the owner: the toggle takes the brand's place at the top.
+.sidebar--rail {
+  @include icon-rail;
+
+  // The brand shrinks away and the toggle, still right-aligned, ends up centred
+  // in the 40px row (32px button + 4px each side).
+  .brand {
+    max-width: 0;
+    opacity: 0;
+  }
+
+  .brand-row {
+    gap: 0;
+    padding-right: 4px;
+  }
+}
+
+// Narrow windows are always the rail, so the toggle has nothing to switch there.
+@media (max-width: 900px) {
+  .sidebar {
+    @include icon-rail;
+  }
+
+  .sidebar-toggle {
+    display: none;
+  }
+
+  .sidebar--rail .brand {
+    max-width: none;
+    opacity: 1;
+  }
+
+  .sidebar .brand-row {
+    justify-content: center;
+    padding-right: 0;
+  }
+}

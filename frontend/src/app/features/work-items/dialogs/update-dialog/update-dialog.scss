@@ -1,0 +1,118 @@
+// Update dialog (D37/D45). Frame and field styles come from shared/styles/dialog-shared.scss and
+// shared/styles/form.scss; only the pieces unique to this dialog live here.
+
+// Up to five event types: as many per row as fit, never narrower than their label.
+.segmented--types {
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+
+  .segment-icon {
+    --icon-size: 20px;
+  }
+}
+
+.notice {
+  border-radius: var(--wt-radius-control);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: var(--wt-space-2);
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--wt-status-waiting-bg);
+  color: var(--wt-status-waiting-fg);
+}
+
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--wt-space-3);
+  flex-wrap: wrap;
+}
+
+.section-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--wt-muted);
+  white-space: nowrap;
+}
+
+.divider-line {
+  flex: 1 1 40px;
+  height: 1px;
+  background: var(--wt-divider);
+}
+
+.section-hint {
+  font-size: 13px;
+  color: var(--wt-muted);
+}
+
+// Footer: the rarely used "when / git commit" extras on the left, actions on the right.
+// On a narrow window the extras take their own line above the buttons.
+.tucked-away {
+  flex: 1 1 260px;
+  min-width: 0;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--wt-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.action-buttons {
+  flex: none;
+  margin-left: auto;
+  display: flex;
+  gap: var(--wt-space-2);
+}
+
+// Text-style buttons and the inline inputs they reveal keep a full-size hit area.
+.link-btn,
+.inline-input {
+  min-height: 32px;
+}
+
+@media (max-width: 640px) {
+  .link-btn,
+  .inline-input {
+    min-height: 44px;
+  }
+}
+
+// On the narrowest phones the decorative clock would push "Git commit" onto a second
+// line and double the footer's height.
+@media (max-width: 400px) {
+  .tucked-away > app-icon {
+    display: none;
+  }
+}
+
+.link-btn {
+  border: none;
+  background: transparent;
+  color: var(--wt-primary);
+  font:
+    600 13px var(--wt-font-sans);
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.inline-input {
+  border: 1px solid var(--wt-border-strong);
+  border-radius: 4px;
+  padding: 0 8px;
+  font:
+    13px var(--wt-font-sans);
+  color: var(--wt-text);
+  background: var(--wt-surface);
+}
+
+.key-hint {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.8;
+}

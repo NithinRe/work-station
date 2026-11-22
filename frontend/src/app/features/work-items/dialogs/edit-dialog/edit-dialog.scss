@@ -1,0 +1,29 @@
+// Create / edit work item form (D56). Frame and field styles come from
+// shared/styles/dialog-shared.scss and form.scss; only this form's own pieces live here.
+
+// Priority colour square inside the "1 H / 2 M / 3 L" segments.
+.mini-square {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+
+  &--p1 {
+    background: var(--wt-priority-1-bg);
+    color: var(--wt-priority-1-fg);
+  }
+
+  &--p2 {
+    background: var(--wt-priority-2-bg);
+    color: var(--wt-priority-2-fg);
+  }
+
+  &--p3 {
+    background: var(--wt-priority-3-bg);
+    color: var(--wt-priority-3-fg);
+  }
+}

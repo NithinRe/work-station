@@ -1,0 +1,78 @@
+// Two-step delete (D15). Frame and field styles come from shared/styles/dialog-shared.scss and
+// shared/styles/form.scss; only the pieces unique to this dialog live here.
+
+.emphasis {
+  color: var(--wt-text);
+}
+
+.off-ramp {
+  background: var(--wt-primary-soft);
+  border-radius: var(--wt-radius-card);
+  padding: 14px 16px;
+  display: flex;
+  gap: var(--wt-space-3);
+  align-items: flex-start;
+
+  app-icon {
+    --icon-size: 22px;
+    color: var(--wt-text);
+  }
+}
+
+.off-ramp-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--wt-text);
+}
+
+.off-ramp-body {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--wt-text);
+  margin-top: 4px;
+}
+
+// Same height as Material's text buttons beside it in the footer.
+.text-danger-btn {
+  height: 36px;
+  padding: 0 var(--wt-space-3);
+  border-radius: var(--wt-radius-control);
+  border: none;
+  background: transparent;
+  color: var(--wt-danger-text);
+  font:
+    600 14px var(--wt-font-sans);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wt-od-bg);
+  }
+}
+
+@media (max-width: 640px) {
+  .text-danger-btn {
+    height: 44px;
+  }
+}
+
+// The exact text to type; user-select: all so one click selects it for copying.
+.title-chip {
+  font-size: 15px;
+  font-weight: 600;
+  background: var(--wt-surface-2);
+  border-radius: var(--wt-radius-control);
+  padding: 12px;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+// Once the typed title matches, the field turns danger-red: the next click deletes.
+.confirm-field--match {
+  --mat-form-field-outlined-outline-color: var(--wt-danger);
+  --mat-form-field-outlined-hover-outline-color: var(--wt-danger);
+  --mat-form-field-outlined-focus-outline-color: var(--wt-danger);
+}
+
+.field-hint--danger {
+  color: var(--wt-danger-text);
+}

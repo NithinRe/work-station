@@ -1,0 +1,166 @@
+<div class="dialog" [class.dialog--saved]="saved()" (keydown.meta.enter)="save()" (keydown.control.enter)="save()">
+  <div class="dialog-header">
+    <div class="header-text">
+      <h2 mat-dialog-title class="dialog-title">{{ isEdit ? 'Edit work item' : 'New work item' }}</h2>
+    </div>
+    <button type="button" mat-icon-button aria-label="Close" (click)="discard()">
+      <app-icon name="close" />
+    </button>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+    <!-- One grid, one column gap, one row gap (D56). Every label sits above its control,
+         and each row's cells align at the top, so a long error in one column never
+         pushes the other column's field into a different visual row. -->
+    <form [formGroup]="form" class="form-grid">
+      <div class="field span-2">
+        <label class="field-label" for="wi-title">Title <span class="req" aria-hidden="true">*</span></label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <input id="wi-title" matInput formControlName="title" required autocomplete="off" cdkFocusInitial />
+          @if (form.controls.title.invalid && form.controls.title.touched) {
+            <mat-error>Title is required.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="wi-work-type-label">Work type <span class="req" aria-hidden="true">*</span></span>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select formControlName="work_type" required aria-labelledby="wi-work-type-label" placeholder="Choose a work type">
+            @for (t of workTypes; track t) {
+              <mat-option [value]="t">{{ t }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.work_type.invalid && form.controls.work_type.touched) {
+            <mat-error>Work type is required.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="wi-requester">Requester <span class="req" aria-hidden="true">*</span></label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <input
+            id="wi-requester"
+            matInput
+            formControlName="requester"
+            required
+            autocomplete="off"
+            placeholder="e.g. Ops director"
+            [matAutocomplete]="requesterAuto"
+          />
+          <mat-autocomplete #requesterAuto="matAutocomplete">
+            @for (name of requesterOptions(); track name) {
+              <mat-option [value]="name">{{ name }}</mat-option>
+            }
+          </mat-autocomplete>
+          @if (form.controls.requester.invalid && form.controls.requester.touched) {
+            <mat-error>Requester is required. Type your own name if you started this yourself.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="wi-due-date">Due date <span class="req" aria-hidden="true">*</span></label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <input id="wi-due-date" matInput type="date" formControlName="due_date" required />
+          @if (form.controls.due_date.invalid && form.controls.due_date.touched) {
+            <mat-error>A due date is required.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="wi-priority-label">Priority</span>
+        <div role="radiogroup" aria-labelledby="wi-priority-label" class="segmented">
+          @for (p of priorities; track p) {
+            <button
+              type="button"
+              role="radio"
+              class="segment"
+              [class.segment--selected]="form.controls.priority.value === p"
+              [attr.aria-checked]="form.controls.priority.value === p"
+              [attr.aria-label]="priorityNames[p]"
+              [title]="priorityNames[p]"
+              (click)="form.controls.priority.setValue(p)"
+            >
+              <span class="mini-square" [class]="'mini-square--p' + p" aria-hidden="true">{{ p }}</span>
+              <span aria-hidden="true">{{ priorityNames[p][0] }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (showChangeReason()) {
+        <div class="field span-2">
+          <label class="field-label" for="wi-change-reason">Why did priority or due date change? (optional)</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <textarea id="wi-change-reason" matInput formControlName="change_reason" rows="2"></textarea>
+            <mat-hint>If filled, this is added to the history.</mat-hint>
+          </mat-form-field>
+        </div>
+      }
+
+      @if (!isEdit || !isClosedItem) {
+        <div class="field span-2">
+          <label class="field-label" for="wi-next-action">Next action <span class="req" aria-hidden="true">*</span></label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <input id="wi-next-action" matInput formControlName="next_action" required autocomplete="off" placeholder="The very next step" />
+            @if (form.controls.next_action.invalid && form.controls.next_action.touched) {
+              <mat-error>Next action is required while the item is open.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      }
+
+      <div class="field span-2">
+        <label class="field-label" for="wi-context">Current context <span class="req" aria-hidden="true">*</span></label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <textarea
+            id="wi-context"
+            matInput
+            formControlName="current_understanding"
+            required
+            cdkTextareaAutosize
+            cdkAutosizeMinRows="4"
+            cdkAutosizeMaxRows="10"
+            placeholder="What this is, where it stands, what you know so far"
+          ></textarea>
+          @if (form.controls.current_understanding.invalid && form.controls.current_understanding.touched) {
+            <mat-error>Current context is required.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      @if (!isEdit) {
+        <div class="field span-2">
+          <span class="field-label" id="wi-status-label">Status</span>
+          <div role="radiogroup" aria-labelledby="wi-status-label" class="segmented segmented--status">
+            @for (s of statusOptions; track s) {
+              <button
+                type="button"
+                role="radio"
+                class="segment"
+                [class.segment--selected]="form.controls.status.value === s"
+                [attr.aria-checked]="form.controls.status.value === s"
+                (click)="form.controls.status.setValue(s)"
+              >
+                {{ s }}
+              </button>
+            }
+          </div>
+          <span class="field-hint">Pause and Resume are added as events later.</span>
+        </div>
+      }
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <span class="required-hint">* Required</span>
+    <span class="spacer"></span>
+    <button type="button" mat-button (click)="discard()">Discard</button>
+    <button type="button" mat-flat-button color="primary" [disabled]="saving() && !saved()" (click)="save()">
+      <app-save-label [saved]="saved()">{{ isEdit ? 'Save changes' : 'Create work item' }}</app-save-label>
+    </button>
+  </mat-dialog-actions>
+</div>

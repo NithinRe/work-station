@@ -1,0 +1,18 @@
+.venv/
+*.db
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+instance/
+
+# Screenshot evidence from the core-ui pipeline (kept locally; commit only on request)
+ui-evidence/
+
+# OS and tool caches
+.DS_Store
+.angular/
+
+# Development docs (decision log, API contract, designs, old ERD) stay on the
+# owner's Mac and are not published (D71, D74).
+docs/

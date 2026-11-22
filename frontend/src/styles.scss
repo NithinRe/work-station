@@ -1,0 +1,458 @@
+// Work Station design tokens + Angular Material 22 (M3) theming.
+// Source of truth for every value below: docs/design/design-system.md (v2, Deft, D59).
+// Material's structural tokens (shape, elevation, motion, typography scale) come from
+// `mat.theme()`; the actual color ROLE tokens are then overridden to point at our own
+// `--wt-*` custom properties so Material components and hand-written component styles
+// draw from one palette. Theme switching (D38) toggles a `dark` class on <html>.
+@use '@angular/material' as mat;
+@use 'app/shared/styles/primary-hover' as hover;
+@use 'app/shared/styles/icon-motion';
+
+// ---------------------------------------------------------------------------
+// Design tokens (light = default, dark = `.dark` on <html>)
+// ---------------------------------------------------------------------------
+:root {
+  // Font families (D59: Deft Writing System). Bundled offline (D54), see fonts.css.
+  --wt-font-sans: 'Inter Variable', system-ui, sans-serif;
+  --wt-font-serif: 'Newsreader Variable', Georgia, serif;
+  --wt-font-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
+
+  // Surfaces: white canvas, #F7F7F7 for the frame and quiet containers.
+  --wt-bg: #f7f7f7; // sidebar / app frame
+  --wt-surface: #ffffff; // main content canvas, dialogs, cards
+  --wt-surface-2: #f3f3f4; // next-action box, hover fills
+  --wt-facts: #f9f9f9; // detail right-hand facts panel
+
+  // Borders: hairlines instead of shadows.
+  --wt-border: #e2e2e2;
+  --wt-border-strong: #c4c7c7;
+  --wt-divider: #eeeeee;
+
+  // Text
+  --wt-text: #111111;
+  --wt-body: #444748;
+  // Deft's #737373 measured 4.43:1 on its own #F7F7F7 surface (needs 4.5:1), so
+  // secondary text is one step darker.
+  --wt-muted: #6b6b6b;
+  --wt-subtle: #737373;
+
+  // Actions: ink black. Colour is kept only where it carries meaning (D59).
+  --wt-primary: #111111;
+  --wt-on-primary: #ffffff;
+  --wt-primary-soft: #eeeeee; // selected segment fill
+  --wt-focus: #111111;
+
+  // Danger / destructive
+  --wt-danger: #ba1a1a;
+  --wt-on-danger: #ffffff;
+  --wt-danger-text: #ba1a1a;
+
+  // Disabled
+  --wt-disabled-bg: #eeeeee;
+  --wt-disabled-text: #9e9e9e;
+
+  // Scrim / overlay
+  --wt-scrim: rgb(17 17 17 / 32%);
+
+  // Overdue card
+  --wt-od-bg: #fcf1ef;
+  --wt-od-border: #f0c9c4;
+  --wt-od-text: #93000a;
+
+  // Status tags (meaning colours, kept soft)
+  --wt-status-active-bg: #dcefe2;
+  --wt-status-active-fg: #1f5a36;
+  --wt-status-waiting-bg: #fbecc9;
+  --wt-status-waiting-fg: #6e4a06;
+  --wt-status-paused-bg: #ececec;
+  --wt-status-paused-fg: #444748;
+  --wt-status-done-bg: #dde8f7;
+  --wt-status-done-fg: #234a82;
+  --wt-status-cancelled-bg: #f4e1df;
+  --wt-status-cancelled-fg: #7d2b24;
+
+  // Priority squares (meaning colours)
+  --wt-priority-1-bg: #a13e35;
+  --wt-priority-1-fg: #ffffff;
+  --wt-priority-2-bg: #8a5a00;
+  --wt-priority-2-fg: #ffffff;
+  --wt-priority-3-bg: #ececec;
+  --wt-priority-3-fg: #444748;
+
+  // Type scale: app sizes kept (D59), Deft families. Headlines use the serif;
+  // metadata (counts, dates, tags, section labels) uses the mono.
+  --wt-font-page-title: 500 24px/1.25 var(--wt-font-serif);
+  --wt-font-section-title: 600 18px/1.3 var(--wt-font-sans);
+  --wt-font-item-title: 600 15px/1.3 var(--wt-font-sans);
+  --wt-font-body: 400 14px/1.5 var(--wt-font-sans);
+  --wt-font-details: 400 13px/1.4 var(--wt-font-sans);
+  --wt-font-tag: 500 12px/1.2 var(--wt-font-mono);
+  --wt-font-label: 500 11px/1.4 var(--wt-font-mono);
+
+  // Spacing (4px steps)
+  --wt-space-1: 4px;
+  --wt-space-2: 8px;
+  --wt-space-3: 12px;
+  --wt-space-4: 16px;
+  --wt-space-6: 24px;
+  --wt-space-8: 32px;
+
+  // Radii (Deft: 4px default, 8px lg, 12px xl)
+  --wt-radius-tag: 4px;
+  --wt-radius-control: 4px;
+  --wt-radius-card: 8px;
+  --wt-radius-dialog: 12px;
+
+  // Sidebar nav row states
+  --wt-nav-selected-bg: #e8e8e8;
+  --wt-nav-hover-bg: #eeeeee;
+}
+
+:root.dark {
+  --wt-bg: #0e0e0e;
+  --wt-surface: #141414;
+  --wt-surface-2: #1f1f1f;
+  --wt-facts: #111111;
+
+  --wt-border: #2e2e2e;
+  --wt-border-strong: #4a4a4a;
+  --wt-divider: #262626;
+
+  --wt-text: #f2f2f2;
+  --wt-body: #c9c9c9;
+  --wt-muted: #a3a3a3;
+  --wt-subtle: #8a8a8a;
+
+  --wt-primary: #f2f2f2;
+  --wt-on-primary: #111111;
+  --wt-primary-soft: #262626;
+  --wt-focus: #f2f2f2;
+
+  --wt-danger: #f08a80;
+  --wt-on-danger: #2a0d0a;
+  --wt-danger-text: #f08a80;
+
+  --wt-disabled-bg: #1f1f1f;
+  --wt-disabled-text: #5c5c5c;
+
+  --wt-scrim: rgb(0 0 0 / 60%);
+
+  --wt-od-bg: #231313;
+  --wt-od-border: #6a3530;
+  --wt-od-text: #f0a49b;
+
+  --wt-status-active-bg: #16301f;
+  --wt-status-active-fg: #8fd4a6;
+  --wt-status-waiting-bg: #33270f;
+  --wt-status-waiting-fg: #f0c46a;
+  --wt-status-paused-bg: #262626;
+  --wt-status-paused-fg: #c9c9c9;
+  --wt-status-done-bg: #152338;
+  --wt-status-done-fg: #9dbdf0;
+  --wt-status-cancelled-bg: #351816;
+  --wt-status-cancelled-fg: #f0a49b;
+
+  --wt-priority-1-bg: #e0786d;
+  --wt-priority-1-fg: #2a0d0a;
+  --wt-priority-2-bg: #e0ac45;
+  --wt-priority-2-fg: #2a1c00;
+  --wt-priority-3-bg: #2e2e2e;
+  --wt-priority-3-fg: #d4d4d4;
+
+  --wt-nav-selected-bg: #262626;
+  --wt-nav-hover-bg: #1f1f1f;
+}
+
+// ---------------------------------------------------------------------------
+// Angular Material 22 (M3) — structural scaffold, then role colors remapped
+// to the tokens above so every Material control matches the design system.
+// mat.theme API verified against node_modules/@angular/material/core/theming
+// and node_modules/@angular/material/core/tokens/m3/_md-sys-color.scss
+// (installed @angular/material 22.2.0).
+// ---------------------------------------------------------------------------
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$green-palette,
+        tertiary: mat.$green-palette, // structural only; every role colour is remapped below
+        theme-type: light,
+      ),
+      typography: 'Inter Variable',
+      density: 0,
+    )
+  );
+
+  // Role color remap: every var() below tracks the --wt-* tokens above, so the
+  // `.dark` class flips Material's colors automatically with no second theme call.
+  --mat-sys-primary: var(--wt-primary);
+  --mat-sys-on-primary: var(--wt-on-primary);
+  --mat-sys-primary-container: var(--wt-primary-soft);
+  --mat-sys-on-primary-container: var(--wt-primary);
+  --mat-sys-inverse-primary: var(--wt-primary);
+  --mat-sys-secondary: var(--wt-primary);
+  --mat-sys-on-secondary: var(--wt-on-primary);
+  --mat-sys-secondary-container: var(--wt-primary-soft);
+  --mat-sys-on-secondary-container: var(--wt-primary);
+  --mat-sys-tertiary: var(--wt-primary);
+  --mat-sys-on-tertiary: var(--wt-on-primary);
+  --mat-sys-tertiary-container: var(--wt-primary-soft);
+  --mat-sys-on-tertiary-container: var(--wt-primary);
+
+  --mat-sys-surface: var(--wt-surface);
+  --mat-sys-on-surface: var(--wt-text);
+  --mat-sys-on-surface-variant: var(--wt-muted);
+  --mat-sys-surface-container: var(--wt-surface-2);
+  --mat-sys-surface-container-low: var(--wt-surface);
+  --mat-sys-surface-container-lowest: var(--wt-surface);
+  --mat-sys-surface-container-high: var(--wt-surface-2);
+  --mat-sys-surface-container-highest: var(--wt-surface-2);
+  --mat-sys-surface-dim: var(--wt-bg);
+  --mat-sys-surface-bright: var(--wt-surface);
+  --mat-sys-surface-variant: var(--wt-surface-2);
+  --mat-sys-background: var(--wt-bg);
+  --mat-sys-on-background: var(--wt-text);
+  --mat-sys-inverse-surface: var(--wt-text);
+  --mat-sys-inverse-on-surface: var(--wt-surface);
+
+  --mat-sys-outline: var(--wt-border-strong);
+  --mat-sys-outline-variant: var(--wt-border);
+
+  --mat-sys-error: var(--wt-danger);
+  --mat-sys-on-error: var(--wt-on-danger);
+  --mat-sys-error-container: var(--wt-od-bg);
+  --mat-sys-on-error-container: var(--wt-od-text);
+
+  --mat-sys-scrim: var(--wt-scrim);
+
+  // Corners (D59, Deft): 4px controls, 8px cards/menus, 12px dialogs.
+  --mat-sys-corner-extra-small: 4px;
+  --mat-sys-corner-small: 4px;
+  --mat-sys-corner-medium: 8px;
+  --mat-sys-corner-large: 12px;
+  --mat-sys-corner-extra-large: 12px;
+  --mat-sys-corner-full: 999px;
+
+  // Compact control sizing, matching the approved .dc.html designs (48px fields,
+  // 36px buttons) instead of Material's 56px/40px defaults. `mat.theme`'s density
+  // option (verified: node_modules/@angular/material/form-field/_m3-form-field.scss,
+  // .../button/_m3-button.scss) does not use a single scale that produces 48px
+  // fields *and* 36px buttons together, so these are set directly — the same
+  // mechanism already used above for color. Names verified empirically by building
+  // and reading the actual `var(--%NS%mat-...)` consumers in the compiled output
+  // (dist/work-station/browser/*.js), since Material's own component styles are
+  // bundled as JS, not present in the global stylesheet, and can't be grepped there.
+  --mat-form-field-container-height: 48px;
+  --mat-form-field-container-vertical-padding: 12px;
+  --mat-form-field-filled-with-label-container-padding-top: 12px;
+  --mat-form-field-filled-with-label-container-padding-bottom: 12px;
+  --mat-button-text-container-height: 36px;
+  --mat-button-filled-container-height: 36px;
+  --mat-button-protected-container-height: 36px;
+  --mat-button-outlined-container-height: 36px;
+  --mat-button-tonal-container-height: 36px;
+
+  // Field text at the design system's 14px body size (Material's default is 16px).
+  // Token names verified in node_modules/@angular/material/fesm2022.
+  --mat-form-field-container-text-size: 14px;
+  --mat-form-field-outlined-label-text-size: 14px;
+  --mat-select-trigger-text-size: 14px;
+
+  // Material 22 caps every dialog at 560px (node_modules/@angular/material/dialog/
+  // _m3-dialog.scss). Each dialog sets its own width through dialogWidth(), which
+  // already stays inside the window, so the cap only has to prevent overflow.
+  --mat-dialog-container-max-width: calc(100vw - 32px);
+
+  // Buttons: Deft's subtle 4px rounding instead of Material 3's pill shape.
+  --mat-button-filled-container-shape: 4px;
+  --mat-button-outlined-container-shape: 4px;
+  --mat-button-text-container-shape: 4px;
+  --mat-button-protected-container-shape: 4px;
+  --mat-button-tonal-container-shape: 4px;
+  --mat-snack-bar-container-shape: 4px;
+
+  // Flat surfaces (D59): floating layers are separated by a hairline border, not a
+  // shadow. The border itself is drawn below, on the panel and dialog surfaces.
+  --mat-dialog-container-elevation-shadow: none;
+  --mat-menu-container-elevation-shadow: none;
+  --mat-menu-container-shape: 8px;
+
+  // Menus (D63): a flat canvas-white panel with the app's own type, instead of
+  // Material's grey surface and 16px label (token names checked in
+  // node_modules/@angular/material/fesm2022/menu.mjs, 22.2).
+  --mat-menu-container-color: var(--wt-surface);
+  --mat-menu-item-label-text-font: var(--wt-font-sans);
+  --mat-menu-item-label-text-size: 14px;
+  --mat-menu-item-label-text-weight: 400;
+  --mat-menu-item-label-text-line-height: 20px;
+  --mat-menu-item-label-text-tracking: 0;
+  --mat-menu-item-label-text-color: var(--wt-text);
+  // Material paints these colours as the row's whole hover/focus fill (not a tint),
+  // so they are the app's pale hover surface, not ink.
+  --mat-menu-item-hover-state-layer-color: var(--wt-surface-2);
+  --mat-menu-item-focus-state-layer-color: var(--wt-surface-2);
+  --mat-menu-item-with-icon-leading-spacing: 12px;
+  --mat-menu-item-with-icon-trailing-spacing: 16px;
+}
+
+// Material gives every menu row a fixed 48px minimum and no token to change it;
+// 36px rows match the app's compact controls (the panel and item classes together
+// outrank Material's single-class rule). The panel's inner padding shrinks to match.
+.mat-mdc-menu-panel .mat-mdc-menu-item {
+  min-height: 36px;
+}
+
+.mat-mdc-menu-panel .mat-mdc-menu-content {
+  padding: 4px 0;
+}
+
+.mat-mdc-dialog-surface.mat-mdc-dialog-surface,
+.mat-mdc-menu-panel.mat-mdc-menu-panel {
+  border: 1px solid var(--wt-border);
+}
+
+// Deft's primary button hover (see the mixin's comment).
+.mat-mdc-unelevated-button:not(:disabled) {
+  --mat-button-filled-hover-state-layer-opacity: 0;
+
+  &:hover {
+    @include hover.primary-hover-inversion;
+  }
+}
+
+// Destructive buttons (D65). Material 3 ignores color="warn", so without this
+// "Remove" and "Delete permanently" drew as the plain ink button. They get the
+// danger fill, and the same hover inversion in danger red.
+.mat-mdc-unelevated-button[color='warn']:not(:disabled) {
+  --mat-button-filled-container-color: var(--wt-danger);
+  --mat-button-filled-label-text-color: var(--wt-on-danger);
+
+  &:hover {
+    background: var(--wt-surface);
+    color: var(--wt-danger-text);
+    box-shadow: inset 0 0 0 1px var(--wt-danger);
+  }
+}
+
+// Dialog titles line up with the fields below them: Material's mat-dialog-title
+// adds its own side padding and a 40px spacer above the text, which pushed the
+// title in and down compared with the approved designs.
+.mat-mdc-dialog-title.mat-mdc-dialog-title {
+  padding: 0;
+}
+.mat-mdc-dialog-title::before {
+  display: none;
+}
+
+// Close (x) buttons in dialog headers: 32px and transparent, like the designs.
+.dialog-header .mat-mdc-icon-button {
+  --mat-icon-button-state-layer-size: 32px;
+  --icon-size: 20px;
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  flex: none;
+  color: var(--wt-muted);
+  // Material lays the icon out as text on a 36px line, which drops it below the
+  // middle of the hover circle. Flex centring puts it exactly in the middle at
+  // both the 32px desktop size and the 44px phone size (dialog-shared.scss).
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  // Hover darkens the X to full ink (black in light, near-white in dark) instead of
+  // showing Material's grey circle behind it: the owner found the circle read as
+  // off-centre. Keyboard focus keeps the global :focus-visible ring.
+  --mat-icon-button-hover-state-layer-opacity: 0;
+  --mat-icon-button-focus-state-layer-opacity: 0;
+  --mat-icon-button-pressed-state-layer-opacity: 0;
+  --mat-icon-button-ripple-color: transparent;
+  // The keyboard focus ring follows the app's control corners, not a circle.
+  --mat-icon-button-container-shape: var(--wt-radius-control);
+  transition: color 150ms ease;
+
+  &:hover {
+    color: var(--wt-text);
+  }
+
+  // Material turns the outline off on its buttons and shows focus with the circle
+  // hidden above, so the ring has to be put back here explicitly.
+  &:focus-visible {
+    color: var(--wt-text);
+    outline: 2px solid var(--wt-focus);
+    outline-offset: 2px;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Global base
+// ---------------------------------------------------------------------------
+* {
+  box-sizing: border-box;
+}
+
+body {
+  color-scheme: light;
+  margin: 0;
+  height: 100%;
+  background-color: var(--wt-bg);
+  color: var(--wt-text);
+  font: var(--wt-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+:root.dark body {
+  color-scheme: dark;
+}
+
+// Text for screen readers only: kept in the accessibility tree, takes no space.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Visible focus ring everywhere (accessibility non-negotiable).
+:focus-visible {
+  outline: 2px solid var(--wt-focus);
+  outline-offset: 2px;
+}
+
+// .material-symbols-outlined itself comes from src/fonts.css (the
+// @material-symbols/font-400 package's own outlined.css) — not redefined here.
+
+a {
+  color: inherit;
+}
+
+// ---------------------------------------------------------------------------
+// Motion (D68)
+// ---------------------------------------------------------------------------
+
+// Every dialog's backdrop softly blurs the page behind it, on top of the scrim.
+// Menus use a transparent backdrop, so only dialogs get this.
+.cdk-overlay-dark-backdrop {
+  backdrop-filter: blur(4px);
+}
+
+// Settings → Motion → Reduce (or Match system with macOS Reduce motion on) puts
+// this class on <html> (MotionService). One rule stops every animation and
+// transition in the app, Material's included, instead of a switch in each
+// component. !important is what lets it win over component and Material styles;
+// near-zero durations (not `none`) keep animationend/transitionend events firing
+// for any code that waits on them.
+:root.reduce-motion *,
+:root.reduce-motion *::before,
+:root.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+}

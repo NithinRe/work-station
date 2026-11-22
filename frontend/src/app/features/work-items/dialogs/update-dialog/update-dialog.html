@@ -1,0 +1,215 @@
+<div class="dialog" [class.dialog--saved]="saved()" (keydown.meta.enter)="save()" (keydown.control.enter)="save()">
+  <div class="dialog-header">
+    <div class="header-text">
+      <h2 mat-dialog-title class="dialog-title">Update</h2>
+      <div class="dialog-subtitle">{{ item.title }}</div>
+    </div>
+    <button type="button" mat-icon-button aria-label="Close" (click)="discard()">
+      <app-icon name="close" />
+    </button>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+    <!-- One grid for the whole form (D56); Summary | Why and Status | Due date are the
+         paired rows, everything else spans both columns. -->
+    <form [formGroup]="form" class="form-grid">
+      <div class="field span-2">
+        <span class="field-label" id="upd-type-label">What happened?</span>
+        <div role="radiogroup" aria-labelledby="upd-type-label" class="segmented segmented--types">
+          @for (t of typeOptions; track t) {
+            <button
+              type="button"
+              role="radio"
+              class="segment"
+              [class.segment--selected]="eventType() === t"
+              [attr.aria-checked]="eventType() === t"
+              (click)="pickType(t)"
+            >
+              <app-event-icon class="segment-icon" [type]="t" />
+              {{ t }}
+            </button>
+          }
+        </div>
+        <span class="field-hint">{{ typeHint() }}</span>
+      </div>
+
+      @if (pauseNotice(); as notice) {
+        <div class="notice span-2">
+          <span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>
+          {{ notice }}
+        </div>
+      }
+      @if (resumeNotice(); as notice) {
+        <div class="notice span-2">
+          <span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>
+          {{ notice }}
+        </div>
+      }
+
+      <div class="field">
+        <label class="field-label" for="upd-summary"
+          >Summary <span class="req" aria-hidden="true">*</span></label
+        >
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <input
+            id="upd-summary"
+            matInput
+            formControlName="summary"
+            required
+            autocomplete="off"
+            cdkFocusInitial
+          />
+          @if (form.controls.summary.invalid && form.controls.summary.touched) {
+            <mat-error>Summary is required.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="upd-reason">
+          {{
+            reasonRequired()
+              ? 'Why? (required to ' + eventType().toLowerCase() + ')'
+              : 'Why? (optional)'
+          }}
+          @if (reasonRequired()) {
+            <span class="req" aria-hidden="true">*</span>
+          }
+        </label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <input
+            id="upd-reason"
+            matInput
+            formControlName="reason"
+            placeholder="Why did this happen?"
+            autocomplete="off"
+            [attr.aria-required]="reasonRequired()"
+          />
+          @if (
+            reasonRequired() && form.controls.reason.touched && !form.controls.reason.value.trim()
+          ) {
+            <mat-error>A reason is required to {{ eventType().toLowerCase() }}.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="section-divider span-2">
+        <span class="section-label">REFRESH THE CURRENT STATE</span>
+        <span class="divider-line"></span>
+        <span class="section-hint">Pre-filled. Change only what's new.</span>
+      </div>
+
+      <div class="field span-2">
+        <label class="field-label" for="upd-context"
+          >Current context <span class="req" aria-hidden="true">*</span></label
+        >
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <textarea
+            id="upd-context"
+            matInput
+            formControlName="current_understanding"
+            required
+            cdkTextareaAutosize
+            cdkAutosizeMinRows="4"
+            cdkAutosizeMaxRows="8"
+          ></textarea>
+          @if (
+            form.controls.current_understanding.invalid &&
+            form.controls.current_understanding.touched
+          ) {
+            <mat-error>Current context is required.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="field span-2">
+        <label class="field-label" for="upd-next-action"
+          >Next action <span class="req" aria-hidden="true">*</span></label
+        >
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <input
+            id="upd-next-action"
+            matInput
+            formControlName="next_action"
+            required
+            autocomplete="off"
+          />
+          @if (form.controls.next_action.invalid && form.controls.next_action.touched) {
+            <mat-error>Next action is required.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      @if (showStatus()) {
+        <div class="field">
+          <span class="field-label" id="upd-status-label">Status</span>
+          <div
+            role="radiogroup"
+            aria-labelledby="upd-status-label"
+            class="segmented segmented--status"
+          >
+            @for (s of statusOptions; track s) {
+              <button
+                type="button"
+                role="radio"
+                class="segment"
+                [class.segment--selected]="form.controls.status.value === s"
+                [attr.aria-checked]="form.controls.status.value === s"
+                (click)="form.controls.status.setValue(s)"
+              >
+                {{ s }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="upd-due-date">Due date</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <input id="upd-due-date" matInput type="date" formControlName="due_date" />
+          </mat-form-field>
+          <span class="field-hint">Changing it adds "Due date … → …" to the history.</span>
+        </div>
+      }
+
+      <span class="required-hint span-2">* Required</span>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <div class="tucked-away">
+      <app-icon name="clock" />
+      @if (!showEarlier()) {
+        Now ·
+        <button type="button" class="link-btn" (click)="showEarlier.set(true)">
+          Happened earlier?
+        </button>
+      } @else {
+        <input
+          type="datetime-local"
+          class="inline-input"
+          aria-label="When it happened"
+          [formControl]="form.controls.event_at"
+        />
+      }
+      ·
+      @if (!showGitCommit()) {
+        <button type="button" class="link-btn" (click)="showGitCommit.set(true)">Git commit</button>
+      } @else {
+        <input
+          type="text"
+          class="inline-input"
+          placeholder="Commit SHA"
+          aria-label="Git commit"
+          [formControl]="form.controls.git_commit"
+        />
+      }
+    </div>
+    <div class="action-buttons">
+      <button type="button" mat-button (click)="discard()">Discard</button>
+      <button type="button" mat-flat-button color="primary" [disabled]="saving() && !saved()" (click)="save()">
+        <app-save-label [saved]="saved()">Save update<span class="key-hint">⌘↵</span></app-save-label>
+      </button>
+    </div>
+  </mat-dialog-actions>
+</div>

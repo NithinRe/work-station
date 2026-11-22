@@ -1,0 +1,186 @@
+<div class="settings-page">
+  <div class="page-header">
+    <h1 class="page-title">Settings</h1>
+  </div>
+
+  <div class="page-body">
+    <div class="section-intro">
+      <h2 class="section-title">Appearance</h2>
+      <span class="section-body">Choose how Work Station looks. Changes apply right away.</span>
+    </div>
+
+    <div role="radiogroup" aria-label="Appearance" class="tiles">
+      @for (opt of options; track opt.value) {
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="theme.setting() === opt.value"
+          class="tile"
+          [class.tile--selected]="theme.setting() === opt.value"
+          (click)="choose(opt.value)"
+        >
+          <span class="preview" [class]="'preview--' + opt.value">
+            @if (opt.value !== 'system') {
+              <span class="preview-side"></span>
+              <span class="preview-main">
+                <span class="preview-line preview-line--title"></span>
+                <span class="preview-line"></span>
+                <span class="preview-line"></span>
+              </span>
+            } @else {
+              <span class="preview-split">
+                <span class="preview-half preview-half--light">
+                  <span class="preview-side"></span>
+                  <span class="preview-main">
+                    <span class="preview-line preview-line--title"></span>
+                    <span class="preview-line"></span>
+                  </span>
+                </span>
+                <span class="preview-half preview-half--dark">
+                  <span class="preview-side"></span>
+                  <span class="preview-main">
+                    <span class="preview-line preview-line--title"></span>
+                    <span class="preview-line"></span>
+                  </span>
+                </span>
+              </span>
+            }
+          </span>
+          <span class="tile-label">
+            <span class="radio-dot" [class.radio-dot--selected]="theme.setting() === opt.value"></span>
+            {{ opt.label }}
+          </span>
+        </button>
+      }
+    </div>
+
+    <section class="section" aria-labelledby="motion-title">
+      <div class="section-intro">
+        <h2 id="motion-title" class="section-title">Motion</h2>
+        <span class="section-body">How much the app animates. Changes apply right away.</span>
+      </div>
+
+      <div role="radiogroup" aria-labelledby="motion-title" class="choices">
+        @for (opt of motionOptions; track opt.value) {
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="motion.setting() === opt.value"
+            class="choice"
+            [class.choice--selected]="motion.setting() === opt.value"
+            [attr.aria-label]="opt.label"
+            [attr.aria-describedby]="'motion-hint-' + opt.value"
+            (click)="chooseMotion(opt.value)"
+          >
+            <span class="radio-dot" [class.radio-dot--selected]="motion.setting() === opt.value"></span>
+            <span class="choice-text">
+              <span class="choice-label">{{ opt.label }}</span>
+              <span class="choice-hint" [id]="'motion-hint-' + opt.value">{{ opt.hint }}</span>
+            </span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="shortcuts-title">
+      <div class="section-intro">
+        <h2 id="shortcuts-title" class="section-title">Keyboard shortcuts</h2>
+        <span class="section-body">They work whenever you're not typing in a box. Press ? anywhere to see this list.</span>
+      </div>
+      <app-shortcut-list />
+    </section>
+
+    <section class="section" aria-labelledby="data-title">
+      <div class="section-intro">
+        <h2 id="data-title" class="section-title">Data &amp; backups</h2>
+        <span class="section-body">
+          A backup is taken when the app starts and once a day. Copy the folder to OneDrive to keep one off this laptop.
+        </span>
+      </div>
+
+      @if (info(); as sys) {
+        <dl class="facts">
+          <div class="fact">
+            <dt class="fact-label">Backup folder</dt>
+            <dd class="fact-value">
+              <span class="path">{{ sys.backup_dir }}</span>
+              <button type="button" class="small-btn" (click)="copyPath(sys.backup_dir)">
+                <app-icon name="copy" />
+                Copy path
+              </button>
+            </dd>
+          </div>
+          <div class="fact">
+            <dt class="fact-label">Last backup</dt>
+            <dd class="fact-value">
+              @if (sys.last_backup; as last) {
+                {{ backupTime(last.created_at) }}
+                <span class="muted">({{ backupReason(last.label) }})</span>
+              } @else {
+                <span class="muted">None yet</span>
+              }
+            </dd>
+          </div>
+          <div class="fact">
+            <dt class="fact-label">Backups kept</dt>
+            <dd class="fact-value">
+              {{ sys.backup_count }} <span class="muted">(the newest {{ sys.backups_kept }} are kept)</span>
+            </dd>
+          </div>
+        </dl>
+
+        <div class="action-row">
+          <button
+            type="button"
+            class="primary-btn"
+            [disabled]="backingUp()"
+            (click)="backUpNow()"
+          >
+            {{ backingUp() ? 'Backing up…' : 'Back up now' }}
+          </button>
+          @if (backupError(); as message) {
+            <p class="inline-error" role="alert">{{ message }}</p>
+          }
+        </div>
+      } @else if (loadError(); as message) {
+        <div class="load-error" role="alert">
+          <p class="inline-error">{{ message }}</p>
+          <button type="button" class="small-btn" (click)="loadInfo()">Try again</button>
+        </div>
+      } @else {
+        <p class="muted" aria-live="polite">Loading…</p>
+      }
+    </section>
+
+    <section class="section" aria-labelledby="about-title">
+      <div class="section-intro">
+        <h2 id="about-title" class="section-title">About</h2>
+      </div>
+
+      <dl class="facts">
+        <div class="fact">
+          <dt class="fact-label">Version</dt>
+          <dd class="fact-value">{{ info()?.version ?? '…' }}</dd>
+        </div>
+        <div class="fact">
+          <dt class="fact-label">Database</dt>
+          <dd class="fact-value">
+            @if (info(); as sys) {
+              <span class="path">{{ sys.database_path }}</span>
+              <button type="button" class="small-btn" (click)="copyPath(sys.database_path)">
+                <app-icon name="copy" />
+                Copy path
+              </button>
+            } @else {
+              …
+            }
+          </dd>
+        </div>
+        <div class="fact">
+          <dt class="fact-label">Address</dt>
+          <dd class="fact-value"><span class="path">{{ address }}</span></dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+</div>

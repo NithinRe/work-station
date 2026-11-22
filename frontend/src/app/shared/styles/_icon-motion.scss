@@ -1,0 +1,214 @@
+// Icon hover motions (D68). Each one acts out what its button does, plays once when
+// the pointer enters (or keyboard focus arrives) and never loops. They live here,
+// not in icon.ts, because the trigger is the button or link around the icon.
+// Under Reduce motion (MotionService puts .reduce-motion on <html>) none of these
+// match, so icons stay still rather than jumping to an end state.
+
+$ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+@mixin on-hover($icon) {
+  :root:not(.reduce-motion)
+    :is(a, button, [role='menuitem']):is(:hover, :focus-visible)
+    app-icon[data-icon='#{$icon}'] {
+    @content;
+  }
+}
+
+// Parts that move around their own centre, not the 24x24 canvas's top-left.
+app-icon :is(.m-flap, .m-bars, .m-pencil, .m-lid, .m-arrow, .m-back-sheet, .m-gear) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+app-icon svg {
+  transform-origin: center;
+}
+
+// Open: the folder's front tilts forward, like it's being opened.
+@include on-hover('open') {
+  .m-flap {
+    transform-origin: bottom;
+    animation: icon-flap-open 360ms $ease-out;
+  }
+}
+
+// Overdue: the calendar gives a small shake.
+@include on-hover('overdue') {
+  svg {
+    animation: icon-shake 360ms ease-in-out;
+  }
+}
+
+// Waiting: the hourglass tips over (it is symmetric, so it can stay flipped).
+@include on-hover('waiting') {
+  svg {
+    animation: icon-flip 420ms $ease-out forwards;
+  }
+}
+
+// Paused: the two bars squeeze together and back.
+@include on-hover('paused') {
+  .m-bars {
+    animation: icon-squeeze 320ms ease-in-out;
+  }
+}
+
+// Done, Mark done, Cancelled / Mark cancelled: the check or the X draws itself.
+@include on-hover('done') {
+  .m-draw {
+    animation: icon-draw 320ms $ease-out both;
+  }
+}
+
+@include on-hover('mark-done') {
+  .m-draw {
+    animation: icon-draw 320ms $ease-out both;
+  }
+}
+
+@include on-hover('cancelled') {
+  .m-draw {
+    animation: icon-draw 220ms $ease-out both;
+  }
+
+  .m-draw--second {
+    animation-delay: 140ms;
+  }
+}
+
+// Settings: the gear turns a quarter turn.
+@include on-hover('settings') {
+  .m-gear {
+    animation: icon-quarter-turn 420ms $ease-out;
+  }
+}
+
+// New item / Add link: the plus turns a quarter (it looks the same afterwards).
+@include on-hover('add') {
+  svg {
+    animation: icon-quarter-turn 300ms $ease-out;
+  }
+}
+
+// Edit: the pencil writes a short stroke.
+@include on-hover('edit') {
+  .m-pencil {
+    animation: icon-write 420ms ease-in-out;
+  }
+}
+
+// Update: the two arrows spin half a turn (the drawing is symmetric).
+@include on-hover('update') {
+  svg {
+    animation: icon-half-turn 420ms $ease-out;
+  }
+}
+
+// Delete: the bin's lid lifts off and settles back.
+@include on-hover('delete') {
+  .m-lid {
+    transform-origin: left bottom;
+    animation: icon-lid 420ms $ease-out;
+  }
+}
+
+// Open link: the arrow nudges out towards the corner.
+@include on-hover('open-link') {
+  .m-arrow {
+    animation: icon-nudge-out 360ms $ease-out;
+  }
+}
+
+// Copy: the back sheet slides out from behind the front one.
+@include on-hover('copy') {
+  .m-back-sheet {
+    animation: icon-slide-back 360ms $ease-out;
+  }
+}
+
+@keyframes icon-flap-open {
+  50% {
+    transform: skewX(-10deg) scaleY(0.86);
+  }
+}
+
+@keyframes icon-shake {
+  20% {
+    transform: rotate(-9deg);
+  }
+  45% {
+    transform: rotate(7deg);
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes icon-flip {
+  to {
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes icon-squeeze {
+  50% {
+    transform: scaleX(0.55);
+  }
+}
+
+// pathLength="1" on the path makes one dash exactly the whole stroke.
+@keyframes icon-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes icon-quarter-turn {
+  to {
+    transform: rotate(90deg);
+  }
+}
+
+@keyframes icon-half-turn {
+  to {
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes icon-write {
+  25% {
+    transform: translate(-1.5px, 1px);
+  }
+  50% {
+    transform: translate(0.5px, -0.5px);
+  }
+  75% {
+    transform: translate(-1px, 1px);
+  }
+}
+
+@keyframes icon-lid {
+  45% {
+    transform: translateY(-2.5px) rotate(-14deg);
+  }
+  75% {
+    transform: translateY(0.4px) rotate(2deg);
+  }
+}
+
+@keyframes icon-nudge-out {
+  50% {
+    transform: translate(1.8px, -1.8px);
+  }
+}
+
+@keyframes icon-slide-back {
+  50% {
+    transform: translate(-1.8px, -1.8px);
+  }
+}

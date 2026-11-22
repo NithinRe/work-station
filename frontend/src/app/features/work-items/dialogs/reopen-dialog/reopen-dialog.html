@@ -1,0 +1,54 @@
+<div class="dialog" [class.dialog--saved]="saved()" (keydown.meta.enter)="save()" (keydown.control.enter)="save()">
+  <div class="dialog-header">
+    <div class="header-text">
+      <h2 mat-dialog-title class="dialog-title">Reopen "{{ item.title }}"?</h2>
+    </div>
+    <button type="button" mat-icon-button aria-label="Close" (click)="keepClosed()">
+      <app-icon name="close" />
+    </button>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+    <div class="form-grid form-grid--single">
+      <p class="dialog-message">
+        It moves back to your open list as Active. A "Reopened" entry is added to the history, next
+        to the earlier entry that closed it.
+      </p>
+
+      <div class="field">
+        <label class="field-label" for="reopen-next-action"
+          >Next action <span class="req" aria-hidden="true">*</span></label
+        >
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <input
+            id="reopen-next-action"
+            matInput
+            [formControl]="nextAction"
+            required
+            autocomplete="off"
+            cdkFocusInitial
+          />
+          @if (nextAction.invalid && nextAction.touched) {
+            <mat-error>Next action is required to reopen.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="reopen-reason">Why reopen? (optional)</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <input id="reopen-reason" matInput [formControl]="reason" autocomplete="off" />
+        </mat-form-field>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <span class="required-hint">* Required</span>
+    <span class="spacer"></span>
+    <button type="button" mat-button (click)="keepClosed()">Keep closed</button>
+    <button type="button" mat-flat-button color="primary" [disabled]="saving() && !saved()" (click)="save()">
+      <app-save-label [saved]="saved()">Reopen</app-save-label>
+    </button>
+  </mat-dialog-actions>
+</div>

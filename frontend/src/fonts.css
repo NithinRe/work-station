@@ -1,0 +1,15 @@
+/* D54: fonts bundled with the app (no fonts.googleapis.com), so the app renders
+   correctly with no internet connection. Pinned npm packages, verified on npm before
+   installing (same Fontsource publisher and repository, OFL-1.1):
+   - D59 (Deft Writing System), each 5.3.0, variable weight:
+     @fontsource-variable/inter           "Inter Variable"          interface and body
+     @fontsource-variable/newsreader      "Newsreader Variable"     page and dialog titles
+     @fontsource-variable/jetbrains-mono  "JetBrains Mono Variable" counts, dates, tags, labels
+     The families are referenced only through --wt-font-sans/-serif/-mono in styles.scss.
+   - @material-symbols/font-400/outlined.css 0.47.5: fixed weight-400 outlined icon
+     font (~490KB) instead of the full variable font (~4MB); the app only renders
+     icons at one weight. */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@material-symbols/font-400/outlined.css';

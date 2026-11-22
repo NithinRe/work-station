@@ -1,0 +1,94 @@
+# Runs every check on GitHub's macOS and Windows machines (D73), so Windows
+# support is tested without owning a Windows computer.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false # a Windows-only failure should not hide the macOS result
+      matrix:
+        os: [macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash # Git Bash on Windows, so every step is written once
+    steps:
+      - uses: actions/checkout@v7
+
+      # --- Backend ---
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11" # the oldest version the README supports
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - name: Install backend packages
+        run: python -m pip install -r backend/requirements-dev.txt
+      - name: Lint, format and type check
+        working-directory: backend
+        run: |
+          ruff check .
+          ruff format --check .
+          mypy
+      - name: Backend tests
+        working-directory: backend
+        run: pytest -q
+      - name: Check backend packages for known vulnerabilities
+        run: pip-audit -r backend/requirements.txt
+
+      # --- Frontend ---
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend packages
+        working-directory: frontend
+        run: npm ci
+      - name: Frontend unit tests
+        working-directory: frontend
+        run: npx ng test --watch=false
+      - name: Build the frontend
+        working-directory: frontend
+        run: npm run build
+
+      # --- The real app, end to end ---
+      # Starts wsgi.py exactly as a user would, on a spare port with throwaway
+      # data, and checks that the screens and the API both answer.
+      - name: Start the app and call it
+        working-directory: backend
+        env:
+          WORK_STATION_PORT: "5051"
+          WORK_STATION_DB_PATH: ${{ runner.temp }}/smoke/work_station.db
+          WORK_STATION_BACKUP_DIR: ${{ runner.temp }}/smoke/backups
+        run: |
+          python wsgi.py > "$RUNNER_TEMP/server.log" 2>&1 &
+          python - <<'EOF'
+          import time
+          import urllib.request
+
+          base = "http://127.0.0.1:5051"
+          for attempt in range(30):
+              try:
+                  with urllib.request.urlopen(f"{base}/api/work-items", timeout=2) as response:
+                      assert response.status == 200, f"API returned {response.status}"
+                  break
+              except OSError:
+                  time.sleep(1)
+          else:
+              raise SystemExit("The app did not answer on port 5051 within 30s; see server.log")
+          with urllib.request.urlopen(f"{base}/", timeout=2) as response:
+              page = response.read().decode()
+          assert "<app-root" in page, "The home page is not the built Angular app"
+          print("App started and answered on", base)
+          EOF
+      - name: Show the server log if that failed
+        if: failure()
+        run: cat "$RUNNER_TEMP/server.log" || true

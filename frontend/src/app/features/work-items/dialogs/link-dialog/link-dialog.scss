@@ -1,0 +1,18 @@
+// Link dialog. Frame and field styles come from shared/styles/dialog-shared.scss and
+// shared/styles/form.scss; only the pieces unique to this dialog live here.
+
+// Paths and URLs read more reliably in a fixed-width face.
+.mono-field input {
+  font-family: var(--wt-font-mono);
+}
+
+.local-note {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+
+  .material-symbols-outlined {
+    font-size: 16px;
+    line-height: 18px;
+  }
+}

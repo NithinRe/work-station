@@ -1,0 +1,128 @@
+// The item page's facts panel collapsing to a slim rail (D68). Its own file because
+// work-item-detail.scss would otherwise pass the 8 kB per-component style budget.
+// Listed after work-item-detail.scss in styleUrls, so these rules win over the
+// panel's base styles there.
+
+// D68: the facts panel collapses to a slim rail on the right. The toggle sits at
+// the panel's right edge, which doesn't move, so it stays (within 12px) under the
+// pointer.
+.facts-toggle {
+  --icon-size: 20px;
+  align-self: flex-end;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  // Pulled into the top padding so it doesn't push the facts down a whole row.
+  margin: -16px 0 calc(-1 * var(--wt-space-4));
+  border: none;
+  border-radius: var(--wt-radius-control);
+  background: transparent;
+  color: var(--wt-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wt-surface-2);
+    color: var(--wt-text);
+  }
+
+  // The sidebar's panel icon, mirrored: this panel is on the right.
+  app-icon {
+    transform: scaleX(-1);
+  }
+}
+
+// Wide enough content that the text doesn't re-wrap while the panel slides; the
+// panel clips it instead.
+.facts-list,
+.links-block {
+  min-width: 272px;
+}
+
+.facts-mini {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--wt-space-3);
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+
+  &--active {
+    background: var(--wt-status-active-fg);
+  }
+  &--waiting {
+    background: var(--wt-status-waiting-fg);
+  }
+  &--paused {
+    background: var(--wt-status-paused-fg);
+  }
+  &--done {
+    background: var(--wt-status-done-fg);
+  }
+  &--cancelled {
+    background: var(--wt-status-cancelled-fg);
+  }
+}
+
+.facts-col--collapsed {
+  width: 56px;
+  padding-left: 12px;
+  padding-right: 12px;
+
+  .facts-list,
+  .links-block {
+    display: none;
+  }
+
+  .facts-mini {
+    display: flex;
+  }
+}
+
+.facts-col--animated {
+  transition:
+    width 220ms cubic-bezier(0.2, 0, 0, 1),
+    padding 220ms cubic-bezier(0.2, 0, 0, 1);
+
+  // On expand the facts fade in once the panel is nearly open.
+  &:not(.facts-col--collapsed) :is(.facts-list, .links-block) {
+    animation: facts-fade-in 180ms ease 120ms both;
+  }
+}
+
+@keyframes facts-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// Narrower windows stack the facts under the notes (work-item-detail.scss). There
+// is no width to win back there, so the panel never collapses, whatever was saved
+// on a wide window.
+@media (max-width: 1000px) {
+  .facts-col--collapsed {
+    width: auto;
+    padding: var(--wt-space-6);
+
+    .facts-list,
+    .links-block {
+      display: flex;
+    }
+  }
+
+  .facts-list,
+  .links-block {
+    min-width: 0;
+  }
+
+  .facts-toggle,
+  .facts-col--collapsed .facts-mini {
+    display: none;
+  }
+}
